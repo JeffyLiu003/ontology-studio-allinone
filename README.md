@@ -2,6 +2,10 @@
 
 将代码与知识文档转换成可查证据、可浏览图谱、可评审修订的项目建模工作台，支持七模型 · v9 和十一模型 · v6。基于 `../ontology-driven-dev/SKILL.md` 的七模型方法及 CardDemo 反向建模成果，实现一个可实际运行的本地技术原型。
 
+## OpenCode 按需查询接入
+
+在「配置中心 → Agent 原生工具」下载当前项目的 MCP 接入脚本，安装后 OpenCode 可直接发现业务检索、符号定位、调用邻域、候选影响与证据工具。所有查询只读、固定项目与版本；旧 Skill 继续兼容。[接入与验收说明](docs/agent-native-tools.md)。
+
 ## 来源与原始公开仓库
 
 本仓库（[JeffyLiu003/ontology-studio-allinone](https://github.com/JeffyLiu003/ontology-studio-allinone)）是本地技术原型，代码在此仓库内独立实现与维护，并非上游仓库的镜像或分支。
@@ -245,3 +249,19 @@ Python 默认使用系统 PATH 中的 `python3`，可用 `ONTOLOGY_PYTHON=/absol
 完整操作、接口、恢复策略及边界见 [项目建模工作台说明](docs/project-workbench.md)。
 
 已有十一模型CardDemo项目的补建范围、数量、版本与验收见 [CardDemo补充建模记录](docs/carddemo-eleven-supplement.md)。
+
+想了解本体在真实编码助手中如何使用，可查看 [OpenCode十一模型支付清算实演](docs/opencode-eleven-walkthrough.md)。
+
+## 局部评审与知识治理
+
+「项目建模工作台 → 集中评审」支持按业务范围纳入必要依赖，分别处理定义、关系和边界，并发布固定的局部基线。源码实现、目标要求、历史资料与AI建议分别标注，支持同义关联及差异结论。完整操作与支付清算隔离验收见 [局部基线与集中评审说明](docs/scoped-review-and-governance.md)。
+
+### 代码图谱 CodeGraph
+
+左侧 **代码理解 → 代码图谱** 提供目录、文件和符号探索、全仓搜索、冻结源码、调用邻域及本体关联。项目、任务、差异、版本、编码上下文与配置中心共用；业务本体与代码分别保留快照。引擎在平台托管源码副本中运行，构建失败保留原图谱。
+
+使用本机 CodeGraph 1.6.0；默认参数位于 `config/codegraph.json`，可在配置中心调整。复制来源、前后台设计、接口、边界与真实 CardDemo 验收见 [CodeGraph 接入设计](docs/codegraph-integration.md)。
+
+实际研发闭环示例：[OpenCode + 本体 + CodeGraph：支付批量清算](docs/opencode-payment-batch-development.md)，含调用流程、验收证据、代码补丁和能力边界。
+
+效能实测：[CardDemo 本体/代码图谱 Token 与响应对照](docs/benchmarks/payment-knowledge-comparison-report.md)，包含原始用量、9次固定上下文对照及实验限制。

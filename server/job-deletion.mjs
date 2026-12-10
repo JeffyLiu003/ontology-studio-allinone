@@ -65,7 +65,7 @@ export class JobDeletion {
   if(committed)for(const s of snapshots)this.cache.delete(s.id);
   this.recover();
   let projectResult={projectRemoved:false};
-  if(this.onEmptyProject&&!this.store.one('SELECT id FROM jobs WHERE project_id=? LIMIT 1',job.project_id)&&!this.store.one('SELECT id FROM snapshots WHERE project_id=? LIMIT 1',job.project_id))try{projectResult=this.onEmptyProject(job.project_id)}catch(error){projectResult={projectRemoved:false,projectCleanupError:error.message,cleanupPending:true}}
+  if(this.onEmptyProject&&!(this.store.one("SELECT name FROM sqlite_master WHERE type='table' AND name='code_builds'")&&this.store.one('SELECT id FROM code_builds WHERE project_id=? LIMIT 1',job.project_id))&&!this.store.one('SELECT id FROM jobs WHERE project_id=? LIMIT 1',job.project_id)&&!this.store.one('SELECT id FROM snapshots WHERE project_id=? LIMIT 1',job.project_id))try{projectResult=this.onEmptyProject(job.project_id)}catch(error){projectResult={projectRemoved:false,projectCleanupError:error.message,cleanupPending:true}}
   return {ok:true,...projectResult,projectId:job.project_id,deletedSnapshots:snapshots.map(s=>s.id),activeSnapshot:this.store.project(job.project_id)?.active_snapshot||null,cleanupPending:!!projectResult.cleanupPending||this.pending().some(r=>r.job_id===id)};
  }
 }

@@ -5,6 +5,8 @@ description: 修改或分析银行业务规则、状态、权限、流程及查�
 
 # 业务本体辅助编码
 
+若客户端已发现 ontology-local MCP 工具，优先调用 project_describe，再按需调用其业务检索、符号、邻域和证据工具，参数以发现的 inputSchema 为准。不要猜工具名或用 shell 反复试探。以下 CLI 步骤为兼容方式；原生工具不可用时先报告原因，不以切换工具绕过项目或版本校验。
+
 本技能目录中的 `scripts/ontology.mjs` 是只读查询工具，要求 Node.js 24。以下 TOOL 表示该脚本的实际绝对路径；在目标仓库中运行命令，自动向上寻找 `.ontology-agent.json`，也可传 `--config`。
 
 1. 执行 `node TOOL project`，核实仓库绑定，记录返回的快照 ID。后续所有命令固定传入 `--snapshot ID`。未建模、绑定不符或服务不可用时明确说明限制，不声称已核验业务。
@@ -15,3 +17,7 @@ description: 修改或分析银行业务规则、状态、权限、流程及查�
 6. 依照用户授权修改代码并执行相关验证。交付时列出引用快照和模型 ID、实现变化、实际验证结果、模型修订建议及待确认问题；不自动确认或发布业务模型。
 
 查询工具不会修改平台业务数据。无需下载完整模型或手工整理上下文包，也不依赖其他工程中的工具。
+
+## Optional CodeGraph context
+
+When `project` returns `codeGraphs`, keep the chosen material and code snapshot fixed independently of the ontology snapshot. Use `code-search --query NAME --code-snapshot ID`, then `code-context --nodes SYMBOL_ID --code-snapshot ID` for static neighborhoods. Use `combined --ids MODEL_ID --snapshot ONTOLOGY_ID --code-snapshot CODE_ID --requirement TEXT` for a joint packet. Candidate code mappings are not approved business knowledge. Never infer dynamic dispatch or test success from static relationships. If the installed script predates these commands, update the project integration package through the platform; do not silently overwrite user changes.

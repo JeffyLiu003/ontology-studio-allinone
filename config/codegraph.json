@@ -1,0 +1,10 @@
+{
+  "expectedVersion": "1.6.0",
+  "maxFiles": 6000,
+  "maxSourceMB": 60,
+  "timeoutSeconds": 300,
+  "maxViewNodes": 2000,
+  "maxViewEdges": 6000,
+  "telemetry": false,
+  "workspacePolicy": "managed-copy"
+}

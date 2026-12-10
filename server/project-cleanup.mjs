@@ -19,7 +19,7 @@ export class ProjectCleanup {
   this.store.run('DELETE FROM project_cleanup WHERE project_id=?',item.project_id);
  }catch{}return this.pending();}
  remove(id){
-  const project=this.store.project(id);if(!project)throw Object.assign(Error('项目不存在或已清理'),{status:404});
+  const project=this.store.project(id);if(this.store.one("SELECT name FROM sqlite_master WHERE type='table' AND name='code_builds'")&&this.store.one('SELECT id FROM code_builds WHERE project_id=? LIMIT 1',id))throw Object.assign(Error('项目仍有代码图谱快照，不能作为空项目清理。'),{status:409});if(!project)throw Object.assign(Error('项目不存在或已清理'),{status:404});
   if(this.store.one('SELECT id FROM jobs WHERE project_id=? LIMIT 1',id)||this.store.one('SELECT id FROM snapshots WHERE project_id=? LIMIT 1',id))throw Object.assign(Error('项目仍有任务或快照，不能作为空项目清理。'),{status:409});
   const managed=join(this.runtime,'uploads',id);if(this.store.all('SELECT id,path FROM projects WHERE id<>?',id).some(p=>p.path===managed||p.path.startsWith(managed+sep)))throw Error('上传资料被其他项目引用，暂不能清理');if(this.store.one("SELECT name FROM sqlite_master WHERE type='table' AND name='materials'")&&this.store.all('SELECT path FROM materials WHERE project_id<>?',id).some(m=>m.path===managed||m.path.startsWith(managed+sep)))throw Error('上传资料被其他项目引用，暂不能清理');
   const original=this.clone(project),staged=this.staged(id);if(existsSync(staged))throw Error('此项目存在待恢复清理，请先重试文件清理。');

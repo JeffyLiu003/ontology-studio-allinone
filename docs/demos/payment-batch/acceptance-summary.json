@@ -1,0 +1,22 @@
+{
+  "project": "card-demo-11models",
+  "ontologySnapshot": "snapshot_04b269a2edbe4e7b",
+  "codeSnapshot": "d37172a1c3a57c88",
+  "session": "ses_e314453d6ffeMzNm4lQ4QBj5Kl",
+  "model": "deepseek-chat",
+  "modelRequests": 5,
+  "approvedCap": 12,
+  "baselineTests": 63,
+  "finalTests": 75,
+  "newTests": 12,
+  "failures": 0,
+  "errors": 0,
+  "originalJavaFilesUnchanged": true,
+  "originalJavaFilesChecked": 34,
+  "deployment": "isolated-demo-only",
+  "files": [
+    "src/main/java/com/carddemo/payment/application/BatchSettlementService.java",
+    "src/main/java/com/carddemo/payment/interfaces/rest/BatchSettlementController.java",
+    "src/test/java/com/carddemo/payment/application/BatchSettlementServiceTest.java"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "session": "ses_e314453d6ffeMzNm4lQ4QBj5Kl",
+  "calls": 5,
+  "uncachedInputTokens": 30177,
+  "cacheReadTokens": 83584,
+  "outputTokens": 7449,
+  "assistantActiveMs": 32072,
+  "callsDetail": [
+    {
+      "input": 3996,
+      "cacheRead": 0,
+      "output": 113,
+      "activeMs": 1400
+    },
+    {
+      "input": 14155,
+      "cacheRead": 4096,
+      "output": 98,
+      "activeMs": 1008
+    },
+    {
+      "input": 5852,
+      "cacheRead": 18304,
+      "output": 6326,
+      "activeMs": 24730
+    },
+    {
+      "input": 164,
+      "cacheRead": 30464,
+      "output": 98,
+      "activeMs": 1527
+    },
+    {
+      "input": 6010,
+      "cacheRead": 30720,
+      "output": 814,
+      "activeMs": 3407
+    }
+  ],
+  "totalInputTokens": 113761,
+  "totalTokensIncludingCache": 121210
+}

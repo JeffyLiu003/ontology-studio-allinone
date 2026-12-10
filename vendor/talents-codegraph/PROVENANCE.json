@@ -1,0 +1,48 @@
+{
+  "sourceProject": "teams-talent-demo/talents",
+  "copiedOn": "2026-11-12",
+  "runtime": "CodeGraph 1.6.0 (external, already installed locally)",
+  "copied": [
+    {
+      "source": "server/codegraph-query.ts",
+      "sha256": "a071c71581c56a96479801cb19c0638a98d2239fe4cbf836ecd9d7c5e71f069b",
+      "target": "server/codegraph/codegraph-query.mjs"
+    },
+    {
+      "source": "server/codegraph-export.ts",
+      "sha256": "1d1f336338e4a7a62fa06944e1721659b30c26b3606cb29d318ba096b36526fe",
+      "target": "server/codegraph/codegraph-export.mjs"
+    },
+    {
+      "source": "server/codegraph-view.ts",
+      "sha256": "8ae496c023703ff49e5a98f4d44c78bfc9f2d966da050987330db69baec2d6c9",
+      "target": "server/codegraph/codegraph-view.mjs"
+    },
+    {
+      "source": "engines/codegraph/run.py",
+      "sha256": "58a40f9200ccaf314590972c51a7d99ceae4c1be95b006226c7a3c66d831b05c",
+      "target": "engines/codegraph/run.py"
+    },
+    {
+      "source": "content/engines/codegraph/engine.yaml",
+      "sha256": "a2ae7a30465eb5c50c60605770582268f71fc4b8e5375d8954da43403f0b3344",
+      "target": "vendor/talents-codegraph/original/engine.yaml"
+    },
+    {
+      "source": "../shared/codegraph.ts",
+      "sha256": "9db621679e6adae1af7e71f61119bc0674dd5ab7dd5fc1ebc63ce33e169a67ce",
+      "target": "vendor/talents-codegraph/original/contracts.ts"
+    },
+    {
+      "source": "tests/fixtures/codegraph-repo.ts",
+      "sha256": "713dc0710317cb3eb1c71f24498cb4bfa07610ca622bf6b384a555c21e357ec6",
+      "target": "tests/fixtures/codegraph-repo.mjs"
+    }
+  ],
+  "adaptations": [
+    "TypeScript erased to ESM JavaScript using Node built-in transformer; no TS runtime dependency",
+    "Platform-specific error/date adapters",
+    "Historical graph snapshots retained instead of pruned",
+    "Platform exporter security and snapshot validation hardened in integration"
+  ]
+}

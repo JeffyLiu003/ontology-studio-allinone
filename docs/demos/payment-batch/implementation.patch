@@ -1,0 +1,517 @@
+diff --git a/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java b/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java
+new file mode 100644
+--- /dev/null
++++ b/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java
+@@ -0,0 +1,114 @@
++package com.carddemo.payment.application;
++
++import com.carddemo.payment.domain.exception.BusinessRuleException;
++import com.carddemo.payment.domain.exception.InvalidRequestException;
++import com.carddemo.payment.domain.exception.NotFoundException;
++import com.carddemo.payment.domain.exception.RemoteServiceException;
++import java.util.ArrayList;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Set;
++import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Propagation;
++import org.springframework.transaction.annotation.Transactional;
++
++/**
++ * 批量清算编排（新增）：先整体校验请求，再逐笔清算，单笔失败不中断后续，结果保持输入顺序。
++ * <p>
++ * 外层不参与事务（NOT_SUPPORTED），每笔清算由独立 Bean {@link Worker} 以 REQUIRES_NEW 执行，
++ * 经 Spring 代理调用，避免同类自调用导致传播语义失效；单笔成功后立即提交，失败回滚保持原状态。
++ * 单笔清算沿用 {@link PaymentOrderService#settle(String)} 的状态 / 幂等键 / 成功后保存语义。
++ */
++@Service
++@Transactional(propagation = Propagation.NOT_SUPPORTED)
++public class BatchSettlementService {
++
++    static final String INVALID_BATCH = "INVALID_BATCH";
++    static final String DEPENDENCY_UNAVAILABLE = "DEPENDENCY_UNAVAILABLE";
++    static final int MAX_BATCH_SIZE = 20;
++
++    private final Worker worker;
++
++    public BatchSettlementService(Worker worker) {
++        this.worker = worker;
++    }
++
++    /**
++     * 批量清算：非法输入在调用任何清算前整体拒绝。
++     */
++    public Response settle(List<String> paymentIds) {
++        List<String> normalized = validate(paymentIds);
++        List<Result> results = new ArrayList<>(normalized.size());
++        for (String paymentId : normalized) {
++            results.add(settleOne(paymentId));
++        }
++        return new Response(List.copyOf(results));
++    }
++
++    private Result settleOne(String paymentId) {
++        try {
++            worker.settleOne(paymentId);
++            return new Result(paymentId, true, null);
++        } catch (BusinessRuleException ex) {
++            return new Result(paymentId, false, ex.getCode());
++        } catch (NotFoundException ex) {
++            return new Result(paymentId, false, ex.getCode());
++        } catch (InvalidRequestException ex) {
++            return new Result(paymentId, false, ex.getCode());
++        } catch (RemoteServiceException ex) {
++            return new Result(paymentId, false, DEPENDENCY_UNAVAILABLE);
++        }
++    }
++
++    private static List<String> validate(List<String> paymentIds) {
++        if (paymentIds == null || paymentIds.isEmpty()) {
++            throw new InvalidRequestException(INVALID_BATCH, "paymentIds must contain between 1 and 20 items.");
++        }
++        if (paymentIds.size() > MAX_BATCH_SIZE) {
++            throw new InvalidRequestException(INVALID_BATCH, "paymentIds must contain between 1 and 20 items.");
++        }
++        List<String> normalized = new ArrayList<>(paymentIds.size());
++        Set<String> seen = new HashSet<>();
++        for (String paymentId : paymentIds) {
++            if (paymentId == null || paymentId.trim().isEmpty()) {
++                throw new InvalidRequestException(INVALID_BATCH, "paymentIds must not contain blank items.");
++            }
++            String trimmed = paymentId.trim();
++            if (!seen.add(trimmed)) {
++                throw new InvalidRequestException(INVALID_BATCH, "paymentIds must not contain duplicates.");
++            }
++            normalized.add(trimmed);
++        }
++        return normalized;
++    }
++
++    /**
++     * 单笔清算结果。
++     */
++    public record Result(String paymentId, boolean success, String errorCode) {
++    }
++
++    /**
++     * 批量清算响应，保持请求顺序。
++     */
++    public record Response(List<Result> results) {
++    }
++
++    /**
++     * 单笔清算 Worker：独立 Bean，public 非 final 方法标注 REQUIRES_NEW，确保每笔独立事务。
++     */
++    @Service
++    public static class Worker {
++
++        private final PaymentOrderService paymentOrderService;
++
++        public Worker(PaymentOrderService paymentOrderService) {
++            this.paymentOrderService = paymentOrderService;
++        }
++
++        @Transactional(propagation = Propagation.REQUIRES_NEW)
++        public void settleOne(String paymentId) {
++            paymentOrderService.settle(paymentId);
++        }
++    }
++}
+diff --git a/services/payment-service/src/main/java/com/carddemo/payment/interfaces/rest/BatchSettlementController.java b/services/payment-service/src/main/java/com/carddemo/payment/interfaces/rest/BatchSettlementController.java
+new file mode 100644
+--- /dev/null
++++ b/services/payment-service/src/main/java/com/carddemo/payment/interfaces/rest/BatchSettlementController.java
+@@ -0,0 +1,39 @@
++package com.carddemo.payment.interfaces.rest;
++
++import com.carddemo.payment.application.BatchSettlementService;
++import io.swagger.v3.oas.annotations.Operation;
++import io.swagger.v3.oas.annotations.tags.Tag;
++import java.util.List;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++/**
++ * 批量清算端点（新增）：薄适配层，校验与逐笔编排在 {@link BatchSettlementService} 中完成。
++ */
++@RestController
++@RequestMapping("/api/v1/payment-orders")
++@Tag(name = "支付", description = "支付指令批量操作")
++public class BatchSettlementController {
++
++    private final BatchSettlementService batchSettlementService;
++
++    public BatchSettlementController(BatchSettlementService batchSettlementService) {
++        this.batchSettlementService = batchSettlementService;
++    }
++
++    @Operation(summary = "批量清算支付指令",
++            description = "先整体校验 1~20 笔、非空白且 trim 后无重复，非法返回 400 INVALID_BATCH 且不调用清算；"
++                    + "随后逐笔清算，单笔失败不中断后续，结果保持输入顺序。")
++    @PostMapping("/batch-settle")
++    public BatchSettlementService.Response settle(@RequestBody(required = false) Request request) {
++        return batchSettlementService.settle(request == null ? null : request.paymentIds());
++    }
++
++    /**
++     * 批量清算请求体。
++     */
++    public record Request(List<String> paymentIds) {
++    }
++}
+diff --git a/services/payment-service/src/test/java/com/carddemo/payment/application/BatchSettlementServiceTest.java b/services/payment-service/src/test/java/com/carddemo/payment/application/BatchSettlementServiceTest.java
+new file mode 100644
+--- /dev/null
++++ b/services/payment-service/src/test/java/com/carddemo/payment/application/BatchSettlementServiceTest.java
+@@ -0,0 +1,349 @@
++package com.carddemo.payment.application;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatThrownBy;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyString;
++import static org.mockito.ArgumentMatchers.eq;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.times;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.verifyNoInteractions;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++import com.carddemo.payment.application.CreatePaymentOrderCommand;
++import com.carddemo.payment.application.BatchSettlementService.Response;
++import com.carddemo.payment.application.BatchSettlementService.Result;
++import com.carddemo.payment.domain.exception.InvalidRequestException;
++import com.carddemo.payment.domain.model.PaymentOrder;
++import com.carddemo.payment.infrastructure.client.AccountClient;
++import com.carddemo.payment.domain.model.AccountSnapshot;
++import com.carddemo.payment.domain.exception.RemoteServiceException;
++import com.carddemo.payment.infrastructure.client.TransactionClient;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import java.math.BigDecimal;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++import java.util.UUID;
++import java.util.concurrent.atomic.AtomicInteger;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.mock.mockito.MockBean;
++import org.springframework.http.MediaType;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.support.TransactionTemplate;
++
++/**
++ * 批量清算用例：H2 + Flyway 真实库，account-service / transaction-service 用 Mockito 替换。
++ * <p>
++ * 注意：测试类刻意不加 @Transactional，以观察每笔清算的独立提交与回滚效果；
++ * 数据通过 {@link #resetDatabase()} 显式清理，避免依赖测试事务回滚。
++ */
++@SpringBootTest
++@AutoConfigureMockMvc
++@ActiveProfiles("test")
++class BatchSettlementServiceTest {
++
++    private static final String ACCOUNT_ID = "00000000006";
++
++    @Autowired
++    private BatchSettlementService batchSettlementService;
++
++    @Autowired
++    private PaymentOrderService paymentOrderService;
++
++    @Autowired
++    private JdbcTemplate jdbcTemplate;
++
++    @Autowired
++    private PlatformTransactionManager transactionManager;
++
++    @Autowired
++    private MockMvc mockMvc;
++
++    @Autowired
++    private ObjectMapper objectMapper;
++
++    @MockBean
++    private AccountClient accountClient;
++
++    @MockBean
++    private TransactionClient transactionClient;
++
++    private final AtomicInteger batchSequence = new AtomicInteger();
++
++    @org.junit.jupiter.api.AfterEach
++    void cleanCommittedData() { resetDatabase(); }
++
++    @BeforeEach
++    void setUp() {
++        resetDatabase();
++        when(accountClient.findAccount(ACCOUNT_ID))
++                .thenReturn(Optional.of(new AccountSnapshot(ACCOUNT_ID, "Y")));
++        when(transactionClient.postPayment(anyString(), anyString(), any(BigDecimal.class), anyString(),
++                anyString())).thenReturn(UUID.randomUUID().toString());
++    }
++
++    @Test
++    void continuesAfterSingleFailureAndKeepsInputOrder() {
++        PaymentOrder first = acceptedOrder();
++        PaymentOrder timedOut = acceptedOrder();
++        PaymentOrder last = acceptedOrder();
++        when(transactionClient.postPayment(eq("payment:" + timedOut.getPaymentId()), anyString(),
++                any(BigDecimal.class), anyString(), anyString()))
++                .thenThrow(new RemoteServiceException("transaction-service is unavailable"));
++
++        Response response = batchSettlementService.settle(
++                List.of(first.getPaymentId(), timedOut.getPaymentId(), last.getPaymentId()));
++
++        assertThat(response.results()).extracting(Result::paymentId)
++                .containsExactly(first.getPaymentId(), timedOut.getPaymentId(), last.getPaymentId());
++        assertThat(response.results()).extracting(Result::success).containsExactly(true, false, true);
++        assertThat(response.results().get(1).errorCode()).isEqualTo(BatchSettlementService.DEPENDENCY_UNAVAILABLE);
++        assertThat(response.results().get(0).errorCode()).isNull();
++
++        assertThat(storedStatus(first.getPaymentId())).isEqualTo("SETTLED");
++        assertThat(storedStatus(timedOut.getPaymentId())).isEqualTo("ACCEPTED");
++        assertThat(storedBatchId(timedOut.getPaymentId())).isNull();
++        assertThat(storedStatus(last.getPaymentId())).isEqualTo("SETTLED");
++
++        verify(transactionClient, times(1)).postPayment(eq("payment:" + timedOut.getPaymentId()),
++                anyString(), any(BigDecimal.class), anyString(), anyString());
++    }
++
++    @Test
++    void retryAfterFailurePostsOncePerPayment() {
++        PaymentOrder timedOut = acceptedOrder();
++        // 首次调用异常，第二次调用正常返回：验证重试确实成功且不重复过账
++        when(transactionClient.postPayment(eq("payment:" + timedOut.getPaymentId()), anyString(),
++                any(BigDecimal.class), anyString(), anyString()))
++                .thenThrow(new RemoteServiceException("transaction-service is unavailable"))
++                .thenReturn(UUID.randomUUID().toString());
++
++        Response firstAttempt = batchSettlementService.settle(List.of(timedOut.getPaymentId()));
++        assertThat(firstAttempt.results()).extracting(Result::success).containsExactly(false);
++        assertThat(firstAttempt.results().get(0).errorCode())
++                .isEqualTo(BatchSettlementService.DEPENDENCY_UNAVAILABLE);
++        assertThat(storedStatus(timedOut.getPaymentId())).isEqualTo("ACCEPTED");
++        assertThat(storedBatchId(timedOut.getPaymentId())).isNull();
++
++        Response retry = batchSettlementService.settle(List.of(timedOut.getPaymentId()));
++        assertThat(retry.results()).extracting(Result::success).containsExactly(true);
++        assertThat(retry.results().get(0).errorCode()).isNull();
++        assertThat(storedStatus(timedOut.getPaymentId())).isEqualTo("SETTLED");
++        assertThat(storedBatchId(timedOut.getPaymentId())).isNotNull();
++
++        verify(transactionClient, times(2)).postPayment(eq("payment:" + timedOut.getPaymentId()),
++                anyString(), any(BigDecimal.class), anyString(), anyString());
++
++        Response afterSettled = batchSettlementService.settle(List.of(timedOut.getPaymentId()));
++        assertThat(afterSettled.results()).extracting(Result::success).containsExactly(true);
++        verify(transactionClient, times(2)).postPayment(eq("payment:" + timedOut.getPaymentId()),
++                anyString(), any(BigDecimal.class), anyString(), anyString());
++    }
++
++    @Test
++    void rejectsNonAcceptedPaymentAndContinuesWithFollowingItems() {
++        PaymentOrder screened = screenedOrder();
++        PaymentOrder accepted = acceptedOrder();
++
++        Response response = batchSettlementService.settle(
++                List.of(screened.getPaymentId(), accepted.getPaymentId()));
++
++        assertThat(response.results()).extracting(Result::success).containsExactly(false, true);
++        assertThat(response.results().get(0).errorCode()).isEqualTo("PAYMENT_NOT_ACCEPTED");
++        assertThat(storedStatus(screened.getPaymentId())).isEqualTo("SCREENED");
++        assertThat(storedStatus(accepted.getPaymentId())).isEqualTo("SETTLED");
++
++        verify(transactionClient, never()).postPayment(eq("payment:" + screened.getPaymentId()),
++                anyString(), any(BigDecimal.class), anyString(), anyString());
++    }
++
++    @Test
++    void rejectsEmptyBatchBeforeCallingDownstream() {
++        assertThatThrownBy(() -> batchSettlementService.settle(List.of()))
++                .isInstanceOf(InvalidRequestException.class)
++                .hasFieldOrPropertyWithValue("code", BatchSettlementService.INVALID_BATCH);
++        assertThatThrownBy(() -> batchSettlementService.settle(null))
++                .isInstanceOf(InvalidRequestException.class)
++                .hasFieldOrPropertyWithValue("code", BatchSettlementService.INVALID_BATCH);
++        verifyNoInteractions(transactionClient);
++    }
++
++    @Test
++    void rejectsOversizedBatchBeforeCallingDownstream() {
++        List<String> tooMany = new ArrayList<>();
++        for (int i = 0; i < BatchSettlementService.MAX_BATCH_SIZE + 1; i++) {
++            tooMany.add("missing-" + UUID.randomUUID());
++        }
++
++        assertThatThrownBy(() -> batchSettlementService.settle(tooMany))
++                .isInstanceOf(InvalidRequestException.class)
++                .hasFieldOrPropertyWithValue("code", BatchSettlementService.INVALID_BATCH);
++        verifyNoInteractions(transactionClient);
++    }
++
++    @Test
++    void rejectsBlankItemsBeforeCallingDownstream() {
++        PaymentOrder accepted = acceptedOrder();
++        List<String> withBlank = new ArrayList<>();
++        withBlank.add(accepted.getPaymentId());
++        withBlank.add("   ");
++
++        assertThatThrownBy(() -> batchSettlementService.settle(withBlank))
++                .isInstanceOf(InvalidRequestException.class)
++                .hasFieldOrPropertyWithValue("code", BatchSettlementService.INVALID_BATCH);
++        assertThat(storedStatus(accepted.getPaymentId())).isEqualTo("ACCEPTED");
++        verifyNoInteractions(transactionClient);
++    }
++
++    @Test
++    void rejectsDuplicatesAfterTrimBeforeCallingDownstream() {
++        PaymentOrder accepted = acceptedOrder();
++
++        assertThatThrownBy(() -> batchSettlementService.settle(
++                List.of(accepted.getPaymentId(), "  " + accepted.getPaymentId() + "  ")))
++                .isInstanceOf(InvalidRequestException.class)
++                .hasFieldOrPropertyWithValue("code", BatchSettlementService.INVALID_BATCH);
++        assertThat(storedStatus(accepted.getPaymentId())).isEqualTo("ACCEPTED");
++        verifyNoInteractions(transactionClient);
++    }
++
++    @Test
++    void commitsEachPaymentIndependentlyInsideOuterTransaction() {
++        PaymentOrder first = acceptedOrder();
++        PaymentOrder timedOut = acceptedOrder();
++        when(transactionClient.postPayment(eq("payment:" + timedOut.getPaymentId()), anyString(),
++                any(BigDecimal.class), anyString(), anyString()))
++                .thenThrow(new RemoteServiceException("transaction-service is unavailable"));
++        TransactionTemplate outer = new TransactionTemplate(transactionManager);
++
++        Response response = outer.execute(status -> {
++            Response result = batchSettlementService.settle(List.of(first.getPaymentId(), timedOut.getPaymentId()));
++            status.setRollbackOnly();
++            return result;
++        });
++
++        assertThat(response).isNotNull();
++        assertThat(response.results()).extracting(Result::success).containsExactly(true, false);
++        assertThat(storedStatus(first.getPaymentId())).isEqualTo("SETTLED");
++        assertThat(storedStatus(timedOut.getPaymentId())).isEqualTo("ACCEPTED");
++    }
++
++    @Test
++    void mockMvcReturnsOkWithOrderedResults() throws Exception {
++        PaymentOrder first = acceptedOrder();
++        PaymentOrder accepted = acceptedOrder();
++
++        String body = objectMapper.writeValueAsString(
++                new BatchSettlementRequest(List.of(first.getPaymentId(), accepted.getPaymentId())));
++
++        mockMvc.perform(post("/api/v1/payment-orders/batch-settle")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content(body))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$.results.length()").value(2))
++                .andExpect(jsonPath("$.results[0].paymentId").value(first.getPaymentId()))
++                .andExpect(jsonPath("$.results[0].success").value(true))
++                .andExpect(jsonPath("$.results[1].paymentId").value(accepted.getPaymentId()))
++                .andExpect(jsonPath("$.results[1].success").value(true));
++
++        assertThat(storedStatus(first.getPaymentId())).isEqualTo("SETTLED");
++        assertThat(storedStatus(accepted.getPaymentId())).isEqualTo("SETTLED");
++    }
++
++    @Test
++    void mockMvcReturnsBadRequestForInvalidBatch() throws Exception {
++        String emptyBody = objectMapper.writeValueAsString(new BatchSettlementRequest(List.of()));
++        mockMvc.perform(post("/api/v1/payment-orders/batch-settle")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content(emptyBody))
++                .andExpect(status().isBadRequest());
++
++        List<String> tooMany = new ArrayList<>();
++        for (int i = 0; i < BatchSettlementService.MAX_BATCH_SIZE + 1; i++) {
++            tooMany.add("missing-" + UUID.randomUUID());
++        }
++        String oversizedBody = objectMapper.writeValueAsString(new BatchSettlementRequest(tooMany));
++        mockMvc.perform(post("/api/v1/payment-orders/batch-settle")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .content(oversizedBody))
++                .andExpect(status().isBadRequest());
++
++        verifyNoInteractions(transactionClient);
++    }
++
++    private record BatchSettlementRequest(List<String> paymentIds) {
++    }
++
++
++    @Test
++    void unexpectedSystemFailureIsNotSwallowedAndEarlierSuccessStaysCommitted() {
++        PaymentOrder first = acceptedOrder();
++        PaymentOrder broken = acceptedOrder();
++        PaymentOrder last = acceptedOrder();
++        when(transactionClient.postPayment(eq("payment:" + broken.getPaymentId()), anyString(),
++                any(BigDecimal.class), anyString(), anyString())).thenThrow(new IllegalStateException("TEST ONLY"));
++        assertThatThrownBy(() -> batchSettlementService.settle(List.of(first.getPaymentId(), broken.getPaymentId(), last.getPaymentId())))
++                .isInstanceOf(IllegalStateException.class);
++        assertThat(storedStatus(first.getPaymentId())).isEqualTo("SETTLED");
++        assertThat(storedStatus(broken.getPaymentId())).isEqualTo("ACCEPTED");
++        assertThat(storedStatus(last.getPaymentId())).isEqualTo("ACCEPTED");
++    }
++
++    @Test
++    void savesMixedHttpAcceptanceEvidence() throws Exception {
++        PaymentOrder first = acceptedOrder();
++        PaymentOrder timeout = acceptedOrder();
++        PaymentOrder last = acceptedOrder();
++        when(transactionClient.postPayment(eq("payment:" + timeout.getPaymentId()), anyString(),
++                any(BigDecimal.class), anyString(), anyString())).thenThrow(new RemoteServiceException("TEST ONLY timeout"));
++        String request = objectMapper.writeValueAsString(new BatchSettlementRequest(List.of(first.getPaymentId(), timeout.getPaymentId(), last.getPaymentId())));
++        var response = mockMvc.perform(post("/api/v1/payment-orders/batch-settle").contentType(MediaType.APPLICATION_JSON).content(request))
++                .andExpect(status().isOk()).andExpect(jsonPath("$.results[0].success").value(true))
++                .andExpect(jsonPath("$.results[1].errorCode").value("DEPENDENCY_UNAVAILABLE"))
++                .andExpect(jsonPath("$.results[2].success").value(true)).andReturn().getResponse().getContentAsString();
++        assertThat(storedStatus(timeout.getPaymentId())).isEqualTo("ACCEPTED");
++        java.nio.file.Files.writeString(java.nio.file.Path.of("target/batch-acceptance-request.json"),request);
++        java.nio.file.Files.writeString(java.nio.file.Path.of("target/batch-acceptance-response.json"),response);
++    }
++
++    private PaymentOrder acceptedOrder() {
++        PaymentOrder order = paymentOrderService.create(command());
++        return paymentOrderService.accept(order.getPaymentId());
++    }
++
++    private PaymentOrder screenedOrder() {
++        return paymentOrderService.create(command());
++    }
++
++    private CreatePaymentOrderCommand command() {
++        String key = "batch-settle-" + UUID.randomUUID();
++        return new CreatePaymentOrderCommand(key, ACCOUNT_ID, "Acme Utility", "1234567890123456",
++                "BOFAUS3N", new BigDecimal("120.00"), "USD", "ACH", "INV-2026-10", "Utility bill");
++    }
++
++    private String storedStatus(String paymentId) {
++        return jdbcTemplate.queryForObject("select status from payment_order where payment_id = ?",
++                String.class, paymentId);
++    }
++
++    private String storedBatchId(String paymentId) {
++        return jdbcTemplate.queryForObject("select transaction_batch_id from payment_order where payment_id = ?",
++                String.class, paymentId);
++    }
++
++    private void resetDatabase() {
++        jdbcTemplate.update("delete from payment_order");
++    }
++}

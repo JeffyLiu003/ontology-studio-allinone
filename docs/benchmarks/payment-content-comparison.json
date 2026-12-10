@@ -1,0 +1,600 @@
+{
+  "design": "fixed-context first-generation, not time-to-success",
+  "groups": {
+    "A": {
+      "runs": 3,
+      "completePasses": 0,
+      "fixedGatePasses": 0,
+      "productionCompiled": 0,
+      "medians": {
+        "requests": 1,
+        "promptTokens": 3392,
+        "cacheHitTokens": 384,
+        "cacheMissTokens": 3008,
+        "outputTokens": 4135,
+        "totalTokens": 7527,
+        "firstContentMs": 829.546834000008,
+        "modelMs": 14715.036042,
+        "testMs": 1301.7955000000075,
+        "trialMs": 16899.527458
+      },
+      "means": {
+        "requests": 1,
+        "promptTokens": 3392,
+        "cacheHitTokens": 384,
+        "cacheMissTokens": 3008,
+        "outputTokens": 4265.333333333333,
+        "totalTokens": 7657.333333333333,
+        "firstContentMs": 723.7229449999994,
+        "modelMs": 15260.215528333334,
+        "testMs": 1428.7978333333351,
+        "trialMs": 17176.912832999995
+      },
+      "ranges": {
+        "requests": [
+          1,
+          1
+        ],
+        "promptTokens": [
+          3392,
+          3392
+        ],
+        "cacheHitTokens": [
+          384,
+          384
+        ],
+        "cacheMissTokens": [
+          3008,
+          3008
+        ],
+        "outputTokens": [
+          3964,
+          4697
+        ],
+        "totalTokens": [
+          7356,
+          8089
+        ],
+        "firstContentMs": [
+          417.52133399999,
+          924.1006670000002
+        ],
+        "modelMs": [
+          14391.306834000003,
+          16674.303709
+        ],
+        "testMs": [
+          1296.658374999999,
+          1687.939624999999
+        ],
+        "trialMs": [
+          16172.442790999994,
+          18458.768249999994
+        ]
+      }
+    },
+    "B": {
+      "runs": 3,
+      "completePasses": 0,
+      "fixedGatePasses": 0,
+      "productionCompiled": 0,
+      "medians": {
+        "requests": 1,
+        "promptTokens": 20630,
+        "cacheHitTokens": 384,
+        "cacheMissTokens": 20246,
+        "outputTokens": 4353,
+        "totalTokens": 24983,
+        "firstContentMs": 699.848917000003,
+        "modelMs": 15633.089999999997,
+        "testMs": 1216.7689590000082,
+        "trialMs": 17326.945499999994
+      },
+      "means": {
+        "requests": 1,
+        "promptTokens": 20630,
+        "cacheHitTokens": 384,
+        "cacheMissTokens": 20246,
+        "outputTokens": 3090,
+        "totalTokens": 23720,
+        "firstContentMs": 738.4651806666734,
+        "modelMs": 11813.139847000002,
+        "testMs": 833.138542000003,
+        "trialMs": 13107.963166333335
+      },
+      "ranges": {
+        "requests": [
+          1,
+          1
+        ],
+        "promptTokens": [
+          20630,
+          20630
+        ],
+        "cacheHitTokens": [
+          384,
+          384
+        ],
+        "cacheMissTokens": [
+          20246,
+          20246
+        ],
+        "outputTokens": [
+          335,
+          4582
+        ],
+        "totalTokens": [
+          20965,
+          25212
+        ],
+        "firstContentMs": [
+          600.1217920000199,
+          915.4248329999973
+        ],
+        "modelMs": [
+          2769.4723330000124,
+          17036.857207999998
+        ],
+        "testMs": [
+          0,
+          1282.646667000001
+        ],
+        "trialMs": [
+          3203.6337080000085,
+          18793.310291
+        ]
+      },
+      "medianChangeVsA_pct": {
+        "promptTokens": 508.1957547169812,
+        "totalTokens": 231.91178424339049,
+        "firstContentMs": -15.634791392622416,
+        "modelMs": 6.238883516014959,
+        "trialMs": 2.5291715585672225
+      }
+    },
+    "C": {
+      "runs": 3,
+      "completePasses": 0,
+      "fixedGatePasses": 1,
+      "productionCompiled": 2,
+      "medians": {
+        "requests": 1,
+        "promptTokens": 32809,
+        "cacheHitTokens": 384,
+        "cacheMissTokens": 32425,
+        "outputTokens": 4176,
+        "totalTokens": 36985,
+        "firstContentMs": 1112.645000000004,
+        "modelMs": 15607.66350000001,
+        "testMs": 7003.020332999993,
+        "trialMs": 22361.71958399999
+      },
+      "means": {
+        "requests": 1,
+        "promptTokens": 32809,
+        "cacheHitTokens": 384,
+        "cacheMissTokens": 32425,
+        "outputTokens": 4160.333333333333,
+        "totalTokens": 36969.333333333336,
+        "firstContentMs": 1416.481361000003,
+        "modelMs": 15512.504305666671,
+        "testMs": 5153.854805666665,
+        "trialMs": 21123.955222333334
+      },
+      "ranges": {
+        "requests": [
+          1,
+          1
+        ],
+        "promptTokens": [
+          32809,
+          32809
+        ],
+        "cacheHitTokens": [
+          384,
+          384
+        ],
+        "cacheMissTokens": [
+          32425,
+          32425
+        ],
+        "outputTokens": [
+          4092,
+          4213
+        ],
+        "totalTokens": [
+          36901,
+          37022
+        ],
+        "firstContentMs": [
+          1010.7963330000057,
+          2126.0027499999997
+        ],
+        "modelMs": [
+          14907.272083000003,
+          16022.577334000001
+        ],
+        "testMs": [
+          1420.7461249999978,
+          7037.797959000003
+        ],
+        "trialMs": [
+          17922.397458,
+          23087.748625000007
+        ]
+      },
+      "medianChangeVsA_pct": {
+        "promptTokens": 867.246462264151,
+        "totalTokens": 391.3644214162349,
+        "firstContentMs": 34.12684545306739,
+        "modelMs": 6.0660908709448735,
+        "trialMs": 32.321567212900185
+      }
+    }
+  },
+  "trials": [
+    {
+      "trial": "A1",
+      "group": "A",
+      "requests": 1,
+      "promptTokens": 3392,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 3008,
+      "outputTokens": 4135,
+      "totalTokens": 7527,
+      "firstContentMs": 924.1006670000002,
+      "modelMs": 14715.036042,
+      "opencodeMs": 15193.481875,
+      "testMs": 1687.939624999999,
+      "trialMs": 16899.527458,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "production_compile",
+      "evidenceChars": 0,
+      "errors": [
+        "[ERROR] COMPILATION ERROR : ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[4,50] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[5,44] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[6,44] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[7,41] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[57,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[59,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[61,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[63,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[70,23] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[73,23] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[79,27] cannot find symbol"
+      ],
+      "session": "ses_e310be545ffe1dGhyQw7cToeSH"
+    },
+    {
+      "trial": "B1",
+      "group": "B",
+      "requests": 1,
+      "promptTokens": 20630,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 20246,
+      "outputTokens": 4582,
+      "totalTokens": 25212,
+      "firstContentMs": 915.4248329999973,
+      "modelMs": 17036.857207999998,
+      "opencodeMs": 17497.660875,
+      "testMs": 1282.646667000001,
+      "trialMs": 18793.310291,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "production_compile",
+      "evidenceChars": 56157,
+      "errors": [
+        "[ERROR] COMPILATION ERROR : ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[3,41] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[4,41] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[5,50] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[60,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[60,42] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[60,62] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[61,51] <nulltype> cannot be dereferenced",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[62,18] cannot find symbol",
+        "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project payment-service: Compilation failure: Compilation failure: ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[3,41] cannot find symbol",
+        "[ERROR]   symbol:   class BusinessRuleException"
+      ],
+      "session": "ses_e310ba346ffeRvlx9mR25oPQlq"
+    },
+    {
+      "trial": "C1",
+      "group": "C",
+      "requests": 1,
+      "promptTokens": 32809,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 32425,
+      "outputTokens": 4092,
+      "totalTokens": 36901,
+      "firstContentMs": 2126.0027499999997,
+      "modelMs": 16022.577334000001,
+      "opencodeMs": 16488.200334,
+      "testMs": 1420.7461249999978,
+      "trialMs": 17922.397458,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "production_compile",
+      "evidenceChars": 98158,
+      "errors": [
+        "[ERROR] COMPILATION ERROR : ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/C1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[52,51] cannot find symbol",
+        "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project payment-service: Compilation failure",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/C1/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[52,51] cannot find symbol",
+        "[ERROR]   symbol:   method getCode()",
+        "[ERROR]   location: variable ex of type java.lang.RuntimeException",
+        "[ERROR] ",
+        "[ERROR] -> [Help 1]",
+        "[ERROR] ",
+        "[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.",
+        "[ERROR] Re-run Maven using the -X switch to enable full debug logging.",
+        "[ERROR] "
+      ],
+      "session": "ses_e310b59daffevb502EPHgq6z0H"
+    },
+    {
+      "trial": "B2",
+      "group": "B",
+      "requests": 1,
+      "promptTokens": 20630,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 20246,
+      "outputTokens": 4353,
+      "totalTokens": 24983,
+      "firstContentMs": 699.848917000003,
+      "modelMs": 15633.089999999997,
+      "opencodeMs": 16096.998375000003,
+      "testMs": 1216.7689590000082,
+      "trialMs": 17326.945499999994,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "production_compile",
+      "evidenceChars": 56157,
+      "errors": [
+        "[ERROR] COMPILATION ERROR : ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[6,50] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[67,18] cannot find symbol",
+        "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project payment-service: Compilation failure: Compilation failure: ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[6,50] cannot find symbol",
+        "[ERROR]   symbol:   class RemoteServiceException",
+        "[ERROR]   location: package com.carddemo.payment.infrastructure.client",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/B2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[67,18] cannot find symbol",
+        "[ERROR]   symbol:   class RemoteServiceException",
+        "[ERROR]   location: class com.carddemo.payment.application.BatchSettlementService",
+        "[ERROR] -> [Help 1]",
+        "[ERROR] "
+      ],
+      "session": "ses_e310b138cffevVkfHSHS62LHUC"
+    },
+    {
+      "trial": "C2",
+      "group": "C",
+      "requests": 1,
+      "promptTokens": 32809,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 32425,
+      "outputTokens": 4213,
+      "totalTokens": 37022,
+      "firstContentMs": 1010.7963330000057,
+      "modelMs": 15607.66350000001,
+      "opencodeMs": 16039.459499999997,
+      "testMs": 7037.797959000003,
+      "trialMs": 23087.748625000007,
+      "fixedTestsRun": 75,
+      "fixedTestsPassed": 75,
+      "hiddenTestsRun": 12,
+      "hiddenTestsPassed": 12,
+      "fixedGatePassed": true,
+      "allTestsPassed": false,
+      "stage": "tests_failed",
+      "evidenceChars": 98158,
+      "errors": [
+        "[ERROR] Tests run: 4, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 3.936 s <<< FAILURE! -- in com.carddemo.payment.application.AiBatchSettlementTest",
+        "[ERROR] com.carddemo.payment.application.AiBatchSettlementTest.mapsRemoteFailureToDependencyUnavailableAndKeepsOrder -- Time elapsed: 0.149 s <<< ERROR!",
+        "[ERROR] com.carddemo.payment.application.AiBatchSettlementTest.settlesEachOrderSeriallyAndIsolatesBusinessFailure -- Time elapsed: 0.015 s <<< ERROR!",
+        "[ERROR] com.carddemo.payment.application.AiBatchSettlementTest.repeatedBatchSettlementIsIdempotentAndDoesNotRepost -- Time elapsed: 0.007 s <<< ERROR!",
+        "[ERROR] Errors: ",
+        "[ERROR]   AiBatchSettlementTest.mapsRemoteFailureToDependencyUnavailableAndKeepsOrder:113 » DataIntegrityViolation could not execute statement [Value too long for column \"transaction_batch_id CHARACTER VARYING(36)\": \"'batch-b87cb747-7fd1-42b4-8f75-221d0b460bc4' (42)\"; SQL statement:",
+        "[ERROR]   AiBatchSettlementTest.repeatedBatchSettlementIsIdempotentAndDoesNotRepost:129 » DataIntegrityViolation could not execute statement [Value too long for column \"transaction_batch_id CHARACTER VARYING(36)\": \"'batch-947e0d01-50b3-4049-99fb-f66465bb3ec3' (42)\"; SQL statement:",
+        "[ERROR]   AiBatchSettlementTest.settlesEachOrderSeriallyAndIsolatesBusinessFailure:86 » DataIntegrityViolation could not execute statement [Value too long for column \"transaction_batch_id CHARACTER VARYING(36)\": \"'batch-d6e09df1-dd9c-4158-950c-c1e0eb13834a' (42)\"; SQL statement:",
+        "[ERROR] Tests run: 79, Failures: 0, Errors: 3, Skipped: 0",
+        "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project payment-service: ",
+        "[ERROR] ",
+        "[ERROR] Please refer to /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/C2/repository/services/payment-service/target/surefire-reports for the individual test results."
+      ],
+      "session": "ses_e310ad038ffeblfKIiKhZ2sKq4"
+    },
+    {
+      "trial": "A2",
+      "group": "A",
+      "requests": 1,
+      "promptTokens": 3392,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 3008,
+      "outputTokens": 3964,
+      "totalTokens": 7356,
+      "firstContentMs": 829.546834000008,
+      "modelMs": 14391.306834000003,
+      "opencodeMs": 14862.319791000002,
+      "testMs": 1296.658374999999,
+      "trialMs": 16172.442790999994,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "production_compile",
+      "evidenceChars": 0,
+      "errors": [
+        "[ERROR] COMPILATION ERROR : ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[4,50] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[52,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[54,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[56,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[58,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[65,23] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[69,23] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[76,27] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[80,27] cannot find symbol",
+        "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project payment-service: Compilation failure: Compilation failure: ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A2/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[4,50] cannot find symbol"
+      ],
+      "session": "ses_e310a75f2ffeLbEqNc1Ain3U2O"
+    },
+    {
+      "trial": "C3",
+      "group": "C",
+      "requests": 1,
+      "promptTokens": 32809,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 32425,
+      "outputTokens": 4176,
+      "totalTokens": 36985,
+      "firstContentMs": 1112.645000000004,
+      "modelMs": 14907.272083000003,
+      "opencodeMs": 15348.423291999992,
+      "testMs": 7003.020332999993,
+      "trialMs": 22361.71958399999,
+      "fixedTestsRun": 75,
+      "fixedTestsPassed": 74,
+      "hiddenTestsRun": 12,
+      "hiddenTestsPassed": 11,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "tests_failed",
+      "evidenceChars": 98158,
+      "errors": [
+        "[ERROR] Tests run: 4, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 3.948 s <<< FAILURE! -- in com.carddemo.payment.application.AiBatchSettlementTest",
+        "[ERROR] com.carddemo.payment.application.AiBatchSettlementTest.remoteFailureIsIsolatedAndOrderRemainsAccepted -- Time elapsed: 0.013 s <<< ERROR!",
+        "[ERROR] com.carddemo.payment.application.AiBatchSettlementTest.repeatedBatchSettlementIsIdempotent -- Time elapsed: 0.007 s <<< ERROR!",
+        "[ERROR] com.carddemo.payment.application.AiBatchSettlementTest.settlesEachOrderInOrderAndIsolatesFailures -- Time elapsed: 0.016 s <<< ERROR!",
+        "[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.600 s <<< FAILURE! -- in com.carddemo.payment.application.BatchSettlementAcceptanceTest",
+        "[ERROR] com.carddemo.payment.application.BatchSettlementAcceptanceTest.commitsEachPaymentIndependentlyInsideOuterTransaction -- Time elapsed: 0.023 s <<< FAILURE!",
+        "[ERROR] Failures: ",
+        "[ERROR]   BatchSettlementAcceptanceTest.commitsEachPaymentIndependentlyInsideOuterTransaction:239 ",
+        "[ERROR] Errors: ",
+        "[ERROR]   AiBatchSettlementTest.remoteFailureIsIsolatedAndOrderRemainsAccepted:125 » DataIntegrityViolation could not execute statement [Value too long for column \"transaction_batch_id CHARACTER VARYING(36)\": \"'BATCH-payment:b518667c-3553-4b59-90c5-e1988e5d8931' (50)\"; SQL statement:",
+        "[ERROR]   AiBatchSettlementTest.repeatedBatchSettlementIsIdempotent:140 » DataIntegrityViolation could not execute statement [Value too long for column \"transaction_batch_id CHARACTER VARYING(36)\": \"'BATCH-payment:3da1c8c8-079e-449e-bb54-4279cd366e42' (50)\"; SQL statement:",
+        "[ERROR]   AiBatchSettlementTest.settlesEachOrderInOrderAndIsolatesFailures:77 » DataIntegrityViolation could not execute statement [Value too long for column \"transaction_batch_id CHARACTER VARYING(36)\": \"'BATCH-payment:5bce32d3-f706-4bd9-846f-d2027032ed2e' (50)\"; SQL statement:"
+      ],
+      "session": "ses_e310a36dcffe1AxSiqN0zk6Zv6"
+    },
+    {
+      "trial": "A3",
+      "group": "A",
+      "requests": 1,
+      "promptTokens": 3392,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 3008,
+      "outputTokens": 4697,
+      "totalTokens": 8089,
+      "firstContentMs": 417.52133399999,
+      "modelMs": 16674.303709,
+      "opencodeMs": 17142.412582999998,
+      "testMs": 1301.7955000000075,
+      "trialMs": 18458.768249999994,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "production_compile",
+      "evidenceChars": 0,
+      "errors": [
+        "[ERROR] COMPILATION ERROR : ",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[4,50] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[5,50] package com.carddemo.payment.interfaces.rest.error does not exist",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[6,50] package com.carddemo.payment.interfaces.rest.error does not exist",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[7,50] package com.carddemo.payment.interfaces.rest.error does not exist",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/interfaces/rest/BatchSettlementController.java:[4,50] package com.carddemo.payment.interfaces.rest.error does not exist",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[66,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[68,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[70,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[72,18] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[79,23] cannot find symbol",
+        "[ERROR] /Users/louis/work-space/Code-projects/Codex/icode-demo/ontology-studio-allinone/.runtime/benchmarks/payment-knowledge-content-20261112/A3/repository/services/payment-service/src/main/java/com/carddemo/payment/application/BatchSettlementService.java:[82,23] cannot find symbol"
+      ],
+      "session": "ses_e3109df72ffelPo7S0UvZ7PnEh"
+    },
+    {
+      "trial": "B3",
+      "group": "B",
+      "requests": 1,
+      "promptTokens": 20630,
+      "cacheHitTokens": 384,
+      "cacheMissTokens": 20246,
+      "outputTokens": 335,
+      "totalTokens": 20965,
+      "firstContentMs": 600.1217920000199,
+      "modelMs": 2769.4723330000124,
+      "opencodeMs": 3194.428500000009,
+      "testMs": 0,
+      "trialMs": 3203.6337080000085,
+      "fixedTestsRun": 0,
+      "fixedTestsPassed": 0,
+      "hiddenTestsRun": 0,
+      "hiddenTestsPassed": 0,
+      "fixedGatePassed": false,
+      "allTestsPassed": false,
+      "stage": "no_implementation",
+      "evidenceChars": 56157,
+      "errors": [],
+      "session": "ses_e3109971affeQTugFB8ipKXx3u"
+    }
+  ],
+  "mainUsage": {
+    "requests": 9,
+    "promptTokens": 170493,
+    "outputTokens": 34547,
+    "totalTokens": 205040,
+    "missingUsage": 0
+  },
+  "diagnosticUsageExcluded": {
+    "requests": 42,
+    "promptTokens": 500108,
+    "outputTokens": 73360,
+    "totalTokens": 573468,
+    "missingUsage": 0
+  },
+  "allUsage": {
+    "requests": 51,
+    "promptTokens": 670601,
+    "outputTokens": 107907,
+    "totalTokens": 778508,
+    "missingUsage": 0
+  },
+  "authorizedRequestsCap": 54,
+  "localFrozenRetrieval": {
+    "ontologyMs": 158.515458,
+    "codegraphAndSymbolsMs": 8.923584000000005
+  },
+  "limitations": [
+    "Original agent workflow was interrupted by output parser errors and permission/step-limit issues; excluded from causal comparison",
+    "Main comparison disables tools for all groups and uses one model request by design; cannot estimate interaction reduction",
+    "First generation only; no autonomous test/repair loop in primary comparison",
+    "Only 3 repeats per arm and one requirement; no production ROI or P95 inference",
+    "All full builds failed; no time/cost to successfully deliver estimate",
+    "Snapshot/source snippets restricted to 6 files 198 lines; not a full-repo exploration baseline"
+  ]
+}

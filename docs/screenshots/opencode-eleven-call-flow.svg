@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1360" viewBox="0 0 1800 1360"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#4263eb"/></marker></defs><style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}</style><rect width="1800" height="1360" fill="#f3f6fb"/>
+<rect x="64" y="44" width="7" height="52" rx="3" fill="#4263eb" stroke="#4263eb"/>
+<text x="91" y="83" font-size="38" fill="#172742" font-weight="750">OpenCode × 十一模型：支付清算安全重试</text>
+<text x="91" y="121" font-size="21" fill="#64758d" font-weight="400">一次真实只读实演的调用流程  ·  数字箭头表示逻辑执行顺序</text>
+<rect x="64" y="151" width="1672" height="65" rx="12" fill="#e9efff" stroke="#dce5ff"/>
+<text x="87" y="178" font-size="20" fill="#344b7a" font-weight="650">项目  card-demo-11models     ｜     建模方法  十一模型 · v6</text>
+<text x="87" y="201" font-size="17" fill="#536789" font-weight="400">固定快照  snapshot_04b269a2edbe4e7b     ｜     需求：下游超时不误置 SETTLED，重试避免重复过账</text>
+<rect x="64" y="248" width="430" height="65" rx="12" fill="#172742" stroke="#172742"/>
+<text x="88" y="289" font-size="25" fill="#fff" font-weight="650">本地 OpenCode CLI</text>
+<rect x="660" y="248" width="660" height="65" rx="12" fill="#4263eb" stroke="#4263eb"/>
+<text x="684" y="289" font-size="25" fill="#fff" font-weight="650">本体平台  127.0.0.1:45991</text>
+<rect x="1430" y="248" width="306" height="65" rx="12" fill="#0d897c" stroke="#0d897c"/>
+<text x="1454" y="289" font-size="25" fill="#fff" font-weight="650">本地 Java 工程</text>
+<rect x="64" y="350" width="430" height="665" rx="16" fill="#fff" stroke="#dbe4ef"/>
+<text x="88" y="382" font-size="20" fill="#4263eb" font-weight="650">Skill  ontology-context-init</text>
+<text x="88" y="409" font-size="23" fill="#20324b" font-weight="700">project</text>
+<text x="88" y="437" font-size="19" fill="#4f627c" font-weight="400">核对工程绑定和快照版本</text>
+<text x="88" y="462" font-size="16" fill="#7a879a" font-weight="400">配置：.ontology-agent.json</text>
+<text x="88" y="549" font-size="23" fill="#20324b" font-weight="700">search</text>
+<text x="88" y="577" font-size="19" fill="#4f627c" font-weight="400">以“清算 支付”搜索相关模型</text>
+<text x="88" y="602" font-size="16" fill="#7a879a" font-weight="400">工具：ontology.mjs</text>
+<text x="88" y="699" font-size="23" fill="#20324b" font-weight="700">context</text>
+<text x="88" y="727" font-size="19" fill="#4f627c" font-weight="400">选择相关模型并展开一层关联</text>
+<text x="88" y="752" font-size="16" fill="#7a879a" font-weight="400">模型 ID + snapshot + depth=1</text>
+<text x="88" y="849" font-size="23" fill="#20324b" font-weight="700">evidence --source</text>
+<text x="88" y="877" font-size="19" fill="#4f627c" font-weight="400">读取断言、哈希和源码证据</text>
+<text x="88" y="902" font-size="16" fill="#7a879a" font-weight="400">证据与业务判断的确认状态分开</text>
+<text x="88" y="963" font-size="23" fill="#20324b" font-weight="700">核验当前源码</text>
+<text x="88" y="991" font-size="19" fill="#4f627c" font-weight="400">检查文件哈希与清算实现</text>
+<rect x="660" y="350" width="660" height="120" rx="16" fill="#fff" stroke="#dbe4ef"/>
+<text x="682" y="380" font-size="18" fill="#4263eb" font-weight="700">① 项目与版本</text>
+<text x="682" y="408" font-size="19" fill="#20324b" font-weight="650">GET /api/agent/project</text>
+<text x="682" y="436" font-size="17" fill="#60728a" font-weight="400">返回：正确项目、固定快照；已发布基线为空</text>
+<rect x="660" y="490" width="660" height="120" rx="16" fill="#fff" stroke="#dbe4ef"/>
+<text x="682" y="520" font-size="18" fill="#4263eb" font-weight="700">② 模型检索</text>
+<text x="682" y="548" font-size="19" fill="#20324b" font-weight="650">POST /api/projects/P/agent/search</text>
+<text x="682" y="576" font-size="17" fill="#60728a" font-weight="400">返回：46 条匹配，展示前 6 条；保留截断提示</text>
+<rect x="660" y="630" width="660" height="140" rx="16" fill="#fff" stroke="#dbe4ef"/>
+<text x="682" y="660" font-size="18" fill="#4263eb" font-weight="700">③ 编码上下文</text>
+<text x="682" y="688" font-size="19" fill="#20324b" font-weight="650">POST /api/projects/P/coding-context</text>
+<text x="682" y="716" font-size="17" fill="#60728a" font-weight="400">选中：MI 清算接口 + M2 清算行为 + M3 规则</text>
+<text x="682" y="741" font-size="17" fill="#60728a" font-weight="400">返回：12 个相关实体、关联关系和待核验告警</text>
+<rect x="660" y="790" width="660" height="140" rx="16" fill="#fff" stroke="#dbe4ef"/>
+<text x="682" y="820" font-size="18" fill="#4263eb" font-weight="700">④ 断言与源码证据</text>
+<text x="682" y="848" font-size="19" fill="#20324b" font-weight="650">GET /api/projects/P/agent/evidence</text>
+<text x="682" y="876" font-size="17" fill="#60728a" font-weight="400">再调用 GET /api/projects/P/source 读取快照片段</text>
+<text x="682" y="901" font-size="17" fill="#60728a" font-weight="400">定位：PaymentOrderController.java:78 + SHA256</text>
+<path d="M494 421 H654" fill="none" stroke="#4263eb" stroke-width="3.5" marker-end="url(#arrow)"/>
+<circle cx="576" cy="421" r="22" fill="#4263eb" stroke="#fff" stroke-width="4"/>
+<text x="569" y="429" font-size="23" fill="#fff" font-weight="700">1</text>
+<path d="M494 561 H654" fill="none" stroke="#4263eb" stroke-width="3.5" marker-end="url(#arrow)"/>
+<circle cx="576" cy="561" r="22" fill="#4263eb" stroke="#fff" stroke-width="4"/>
+<text x="569" y="569" font-size="23" fill="#fff" font-weight="700">2</text>
+<path d="M494 711 H654" fill="none" stroke="#4263eb" stroke-width="3.5" marker-end="url(#arrow)"/>
+<circle cx="576" cy="711" r="22" fill="#4263eb" stroke="#fff" stroke-width="4"/>
+<text x="569" y="719" font-size="23" fill="#fff" font-weight="700">3</text>
+<path d="M494 861 H654" fill="none" stroke="#4263eb" stroke-width="3.5" marker-end="url(#arrow)"/>
+<circle cx="576" cy="861" r="22" fill="#4263eb" stroke="#fff" stroke-width="4"/>
+<text x="569" y="869" font-size="23" fill="#fff" font-weight="700">4</text>
+<rect x="1430" y="350" width="306" height="665" rx="16" fill="#fff" stroke="#dbe4ef"/>
+<text x="1452" y="384" font-size="21" fill="#0d897c" font-weight="700">只读 4 份相关源码</text>
+<text x="1452" y="412" font-size="16" fill="#728197" font-weight="400">services/payment-service/</text>
+<rect x="1448" y="439" width="270" height="84" rx="10" fill="#f0f8f6" stroke="#d9eee8"/>
+<text x="1462" y="469" font-size="17" fill="#24554e" font-weight="650">PaymentOrderController.java</text>
+<text x="1462" y="498" font-size="16" fill="#607a74" font-weight="400">清算接口及调用入口</text>
+<rect x="1448" y="540" width="270" height="84" rx="10" fill="#f0f8f6" stroke="#d9eee8"/>
+<text x="1462" y="570" font-size="17" fill="#24554e" font-weight="650">PaymentOrderService.java</text>
+<text x="1462" y="599" font-size="16" fill="#607a74" font-weight="400">幂等键、下游调用、结果保存</text>
+<rect x="1448" y="641" width="270" height="84" rx="10" fill="#f0f8f6" stroke="#d9eee8"/>
+<text x="1462" y="671" font-size="17" fill="#24554e" font-weight="650">PaymentOrder.java</text>
+<text x="1462" y="700" font-size="16" fill="#607a74" font-weight="400">状态迁移及领域约束</text>
+<rect x="1448" y="742" width="270" height="84" rx="10" fill="#f0f8f6" stroke="#d9eee8"/>
+<text x="1462" y="772" font-size="17" fill="#24554e" font-weight="650">TransactionClient.java</text>
+<text x="1462" y="801" font-size="16" fill="#607a74" font-weight="400">过账请求与失败传播</text>
+<text x="1452" y="872" font-size="19" fill="#0d897c" font-weight="650">哈希核验</text>
+<text x="1452" y="904" font-size="17" fill="#60728a" font-weight="400">当前 Controller 文件与</text>
+<text x="1452" y="932" font-size="17" fill="#60728a" font-weight="400">快照证据 SHA256 一致</text>
+<text x="1452" y="984" font-size="16" fill="#728197" font-weight="400">读取必要方法片段</text>
+<path d="M494 975 H1423" fill="none" stroke="#4263eb" stroke-width="3.5" marker-end="url(#arrow)"/>
+<circle cx="960" cy="975" r="22" fill="#4263eb" stroke="#fff" stroke-width="4"/>
+<text x="953" y="983" font-size="23" fill="#fff" font-weight="700">5</text>
+<text x="684" y="1011" font-size="17" fill="#60728a" font-weight="400">去掉资料路径前缀，核对当前文件并阅读实现</text>
+<path d="M1583 1015 V1100" fill="none" stroke="#4263eb" stroke-width="3.5" marker-end="url(#arrow)"/>
+<circle cx="1583" cy="1058" r="22" fill="#4263eb" stroke="#fff" stroke-width="4"/>
+<text x="1576" y="1066" font-size="23" fill="#fff" font-weight="700">6</text>
+<text x="1254" y="1065" font-size="19" fill="#4263eb" font-weight="650">OpenCode 汇总分析结论</text>
+<rect x="64" y="1110" width="1672" height="164" rx="18" fill="#fff" stroke="#ccd9eb"/>
+<text x="88" y="1148" font-size="23" fill="#172742" font-weight="700">本次得到的编码依据</text>
+<text x="88" y="1185" font-size="22" fill="#20324b" font-weight="400">已有保护：先调用下游，成功后更新 SETTLED；重试沿用 payment:&lt;paymentId&gt; 幂等键。</text>
+<text x="88" y="1220" font-size="20" fill="#8d5b20" font-weight="400">待核验边界：下游原子去重、成功但响应丢失、并发重试；支付侧代码不能独自证明全链路只记一次账。</text>
+<text x="88" y="1252" font-size="18" fill="#60728a" font-weight="400">交付：影响分析与测试场景建议。本次未修改业务源码、未执行构建或测试、未确认或发布本体。</text>
+<text x="64" y="1312" font-size="16" fill="#728197" font-weight="400">P = repo_aec11ca101c04539  ·  请求均固定同一快照；步骤 1–4 合并展示请求及响应。</text>
+<text x="64" y="1338" font-size="16" fill="#728197" font-weight="400">接入文件：.opencode/skills/ontology-context-init/SKILL.md  →  scripts/ontology.mjs  →  本地 HTTP API</text>
+</svg>

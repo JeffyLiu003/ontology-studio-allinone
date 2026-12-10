@@ -1,0 +1,134 @@
+:is(#codegraph-workspace,#ontology-workspace) .panel{margin-bottom:18px}:is(#codegraph-workspace,#ontology-workspace) .form-grid,#codegraph-settings .form-grid,#codegraph-common-compare .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}:is(#codegraph-workspace,#ontology-workspace) label,#codegraph-settings label,#codegraph-common-compare label{display:block;line-height:1.8;margin:8px 0}:is(#codegraph-workspace,#ontology-workspace) small,#codegraph-settings small{display:block;line-height:1.8;overflow-wrap:anywhere;color:var(--muted,#8f85a0)}.cgx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cgx-actions input.field-input{flex:1;min-width:180px}.cgx-actions select.field-input{min-width:120px}.cgx-hit{display:block;width:100%;text-align:left;padding:10px 14px;margin:7px 0;background:#f6f5fb;color:#65597c;border:1px solid var(--line);border-radius:7px;cursor:pointer;overflow-wrap:anywhere}.cgx-hit:hover{border-color:#9b83c2}.cgx-canvas{position:relative;isolation:isolate;overflow:hidden;height:660px;min-height:660px;border-radius:14px;margin-bottom:20px}.cgx-source{font:12px/1.8 ui-monospace,monospace;overflow:auto;background:#172337;color:#e5eaf2;padding:16px;max-height:480px;white-space:pre;tab-size:4;border-radius:8px}.cgx-source span{display:inline-block;min-width:40px;color:#8c9bb1;user-select:none}:is(#codegraph-workspace,#ontology-workspace) pre{max-height:480px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.cgx-link{border:1px solid var(--line);border-radius:9px;padding:16px;margin:14px 0}.cgx-link form{margin-top:10px}#codegraph-settings .panel-body{line-height:1.8}#cg-settings-result{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:#6e5e8b}@media(max-width:850px){:is(#codegraph-workspace,#ontology-workspace) .form-grid,#codegraph-settings .form-grid,#codegraph-common-compare .form-grid{grid-template-columns:1fr}.cgx-canvas{height:520px;min-height:520px}.cgx-actions{align-items:stretch}}
+:is(#codegraph-workspace,#ontology-workspace) .filter-tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}:is(#codegraph-workspace,#ontology-workspace) .filter-tab{font:inherit;border:1px solid #ded9e9;color:#6d607c;background:white;border-radius:8px;padding:10px 18px;cursor:pointer}:is(#codegraph-workspace,#ontology-workspace) .filter-tab.active{background:#8164c7;color:white;border-color:#8164c7}#codegraph-context label{display:block;margin:14px 0;line-height:2}#codegraph-context select,#codegraph-context input{display:block;width:100%}:is(#codegraph-workspace,#ontology-workspace) .graph-legend{flex-wrap:wrap}:is(#codegraph-workspace,#ontology-workspace) .cgx-actions label{font-size:12px}
+
+/* Talents-style workspace: compact statistics, canvas search and a persistent inspector. */
+#content:has(:is(#codegraph-workspace,#ontology-workspace,#project-workbench)) { padding-top:20px; }
+#content:has(:is(#codegraph-workspace,#ontology-workspace,#project-workbench)) .page-heading { margin-bottom:14px; }
+#content:has(:is(#codegraph-workspace,#ontology-workspace,#project-workbench)) .page-heading .eyebrow { display:none; }
+#content:has(:is(#codegraph-workspace,#ontology-workspace,#project-workbench)) .page-heading h1 { font-size:24px; }
+#content:has(:is(#codegraph-workspace,#ontology-workspace,#project-workbench)) .page-heading p { margin-top:5px; }
+:is(#codegraph-workspace,#ontology-workspace) { --cgx-height:clamp(430px,calc(100vh - 430px),880px); }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-header { padding:14px 18px 10px;background:#fff;border:1px solid #e5e0ed;border-radius:10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-repository { display:flex;gap:14px;align-items:center;flex-wrap:wrap; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-repository label { display:flex;align-items:center;gap:8px;margin:0;font-size:11px;white-space:nowrap; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-repository .field-input { width:190px;max-width:100%;padding:7px 10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-repository .cgx-actions { margin-left:auto;gap:6px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stats { display:flex;align-items:center;gap:34px;padding:12px 0 7px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stats>div:not(.cgx-indexed) { display:grid;gap:3px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stats strong { font-size:25px;line-height:1.2;letter-spacing:-.6px;color:#42394f;font-weight:600; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stats span { font-size:11px;color:#81768f; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stats .cgx-indexed { margin-left:auto;text-align:right; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-indexed small { margin-top:5px;font-size:10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-diagnostics { font-size:10px;color:#81768f;line-height:1.8; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-diagnostics summary { cursor:pointer; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-diagnostics p { margin:6px 0; }
+:is(#codegraph-workspace,#ontology-workspace) .filter-tabs { margin:12px 0;gap:4px;border-bottom:1px solid #e4ddec; }
+:is(#codegraph-workspace,#ontology-workspace) .filter-tab { border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:10px 16px;font-size:12px; }
+:is(#codegraph-workspace,#ontology-workspace) .filter-tab.active { color:#7956b4;background:transparent;border-bottom-color:#8461bd; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-toolbar { display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:0 0 10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-toolbar>.field-input { width:150px;padding:7px 9px;font-size:11px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-levels { display:flex;gap:2px;background:#eae5f1;padding:3px;border-radius:8px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-levels .button { border:0;background:transparent;box-shadow:none; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-levels .button.primary { background:white;color:#7658aa;box-shadow:0 1px 4px #34224b16; }
+:is(#codegraph-workspace,#ontology-workspace) label.cgx-test-label { display:flex;align-items:center;gap:6px;margin:0;font-size:11px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-toolbar>.cgx-reset { margin-left:auto; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-scope { display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;color:#85758f;margin-bottom:9px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-scope nav { display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-scope button { color:#8964b4;background:transparent;border:0;padding:2px 0;font:inherit;cursor:pointer;overflow-wrap:anywhere; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-scope [aria-current] { color:#5d5368; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-focus-label { background:#ede6f8;border-radius:5px;padding:2px 7px;white-space:nowrap; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-layout { display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid #ded9e7;border-radius:10px;overflow:hidden;background:white; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stage { position:relative;min-width:0;height:var(--cgx-height);isolation:isolate; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas { position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;margin:0; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas.graph-page-fullscreen { position:fixed; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-overlay { position:absolute;top:14px;left:14px;right:14px;z-index:5;pointer-events:none; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-form { display:flex;gap:6px;padding:5px;border:1px solid #44536d;background:#1d2c3fed;box-shadow:0 4px 14px #0002;border-radius:9px;pointer-events:auto; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-form input { min-width:0;flex:1;padding:7px 9px;background:transparent;color:#e2e6f4;border:0;box-shadow:none; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-form input::placeholder { color:#a3afc4; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-form button { border-color:#465774;background:#2a3c53;color:#d2deed; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-results:not([hidden]) { pointer-events:auto;max-height:260px;overflow:auto;padding:6px;margin-top:5px;border:1px solid #dcd5e9;border-radius:8px;background:#fff;box-shadow:0 8px 30px #19102336; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-results p { padding:10px;color:#776686;font-size:12px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-results .cgx-hit { margin:0;border:0;border-radius:4px;background:white;padding:9px;font-size:12px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-results .cgx-hit:hover { background:#f0eaf8; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-search-results small { font-size:10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .graph-toolbar { top:70px;left:15px;right:auto;pointer-events:none; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .graph-count { display:none; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .graph-controls { top:70px;bottom:auto;right:14px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .cg-view-controls { top:116px;left:auto;right:14px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .graph-legend { left:14px;right:14px;bottom:38px;font-size:8px;gap:4px 9px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .cg-interaction-hint { left:14px;right:14px;bottom:13px;font-size:9px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .cg-interaction-hint span { display:none; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail { min-width:0;max-height:var(--cgx-height);overflow:auto;overscroll-behavior:contain;padding:17px;background:#fff;border-left:1px solid #ded9e7; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail h2 { font-size:16px;line-height:1.5;margin:8px 0;color:#514361;overflow-wrap:anywhere; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail h3 { font-size:11px;margin:19px 0 9px;color:#695676; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail h3>span { font-size:10px;color:#9b8aa9;margin-left:5px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail p,:is(#codegraph-workspace,#ontology-workspace) .cgx-detail small { font-size:10px;line-height:1.8; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail-title small,.cgx-path { overflow-wrap:anywhere; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail .cgx-actions { gap:6px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail .button { font-size:10px;padding:7px 9px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail-empty { padding:50px 9px;color:#94879e;text-align:center; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail-empty>span { font-size:38px;color:#b8a9d0; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail-empty h3 { font-size:14px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail-hint { margin-top:20px;color:#93819e; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail pre { white-space:pre;overflow-wrap:normal; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-signature { padding:9px;background:#f4f1f8;border-radius:6px;font-size:10px;color:#71617e; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-neighborhood { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-neighborhood label { margin:0;font-size:10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-neighborhood select { width:100%;font-size:10px;padding:6px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-connections { max-height:165px;overflow:auto;border:1px solid #ebe6f0;border-radius:6px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-connections .cgx-hit { border:0;border-bottom:1px solid #eee8f5;border-radius:0;background:white;margin:0;padding:8px;font-size:10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-connections small { font-size:9px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-detail .cgx-source { max-height:300px;max-width:100%;padding:9px 0;font-size:10px;line-height:1.8;margin:7px 0; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-code-line { display:block;min-width:max-content;color:#e5eaf2;user-select:text;padding:0 10px; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-code-line em { display:inline-block;min-width:27px;margin-right:13px;text-align:right;color:#8696b1;user-select:none;font-style:normal; }
+:is(#codegraph-workspace,#ontology-workspace) .cgx-code-selected { background:#49617d48; }
+.cgx-sr { position:absolute!important;width:1px;height:1px;padding:0!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap; }
+@media(min-width:1700px){:is(#codegraph-workspace,#ontology-workspace) .cgx-layout{grid-template-columns:minmax(0,1fr) 390px}}
+@media(max-width:1100px){:is(#codegraph-workspace,#ontology-workspace) .cgx-layout{grid-template-columns:minmax(0,1fr) 300px}:is(#codegraph-workspace,#ontology-workspace) .cgx-repository .cgx-actions{margin-left:0}:is(#codegraph-workspace,#ontology-workspace) .cgx-repository .field-input{width:160px}}
+@media(max-width:850px){:is(#codegraph-workspace,#ontology-workspace) .cgx-layout{grid-template-columns:minmax(0,1fr)}:is(#codegraph-workspace,#ontology-workspace) .cgx-stage{height:480px}:is(#codegraph-workspace,#ontology-workspace) .cgx-detail{border-left:0;border-top:1px solid #ded9e7;max-height:480px}:is(#codegraph-workspace,#ontology-workspace) .cgx-scope{align-items:flex-start;flex-direction:column;gap:5px}:is(#codegraph-workspace,#ontology-workspace) .cgx-indexed{display:none}:is(#codegraph-workspace,#ontology-workspace) .cgx-stats{gap:28px}:is(#codegraph-workspace,#ontology-workspace) .cgx-repository{gap:9px}:is(#codegraph-workspace,#ontology-workspace) .cgx-repository label{flex:1;min-width:130px}:is(#codegraph-workspace,#ontology-workspace) .cgx-repository .field-input{min-width:0;flex:1}:is(#codegraph-workspace,#ontology-workspace) .cgx-toolbar>.field-input{width:135px}:is(#codegraph-workspace,#ontology-workspace) .cgx-toolbar>.cgx-reset{margin-left:0}:is(#codegraph-workspace,#ontology-workspace) .cgx-canvas .graph-controls .icon-button span{display:none}}
+/* Service/module blocks stay apart at overview and detail levels. */
+:is(#codegraph-workspace,#ontology-workspace) .cg-code-region rect{fill:#253a532a;stroke:#637ba08a;stroke-width:1.2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;pointer-events:none}
+:is(#codegraph-workspace,#ontology-workspace) .cg-code-region text{fill:#c0cde0;font:600 14px system-ui;pointer-events:none}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-block-view .graph-legend{font-size:8px}
+:is(#codegraph-workspace,#ontology-workspace) #cg-grouping{width:160px}
+:is(#codegraph-workspace,#ontology-workspace) .cg-code-region rect{stroke:var(--partition-color,#637ba0);fill:var(--partition-color,#637ba0);fill-opacity:.055;stroke-opacity:.6}
+:is(#codegraph-workspace,#ontology-workspace) .cg-code-region text{fill:var(--partition-color,#c0cde0);pointer-events:auto;cursor:pointer;outline-offset:4px}
+:is(#codegraph-workspace,#ontology-workspace) .cg-code-region text:hover{text-decoration:underline;fill:#e5efff}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-block-view .graph-link:not(.lit):not(.edge-hover){opacity:.21}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-block-view .graph-link.dimmed{opacity:.05}
+:is(#codegraph-workspace,#ontology-workspace) .cg-force-surface{background:#fff!important;isolation:isolate}
+.cg-force-host{position:absolute;inset:0}.cg-force-host canvas{display:block}
+.cg-force-controls{position:absolute;right:12px;top:70px;display:flex;gap:2px;padding:5px;border:1px solid #e0dfe6;border-radius:7px;background:#fffffff0;z-index:3}
+.cg-force-controls button{border:0;background:transparent;color:#73717f;padding:7px;font:11px system-ui;cursor:pointer}
+.cg-force-legend{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:16px;flex-wrap:wrap;background:#fffffff0;border:1px solid #e3e0e9;border-radius:7px;padding:10px 13px;font:11px system-ui;color:#747582;pointer-events:none}
+.cg-force-legend span{display:flex;align-items:center;gap:6px}.cg-force-legend i{width:9px;height:9px;border-radius:50%}
+.cg-force-status{position:absolute;top:75px;left:14px;font:10px system-ui;color:#898b94;pointer-events:none}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stage:has(.cg-force-surface) .cgx-search-form{background:#fffffff2;border-color:#dcdde2;box-shadow:0 3px 12px #24334b0a}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stage:has(.cg-force-surface) .cgx-search-form input{color:#555764}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stage:has(.cg-force-surface) .cgx-search-form input::placeholder{color:#a0a2ac}
+:is(#codegraph-workspace,#ontology-workspace) .cgx-stage:has(.cg-force-surface) .cgx-search-form button{color:#73717e;background:#fff;border-color:#e1dfe6}
+.cg-force-surface:fullscreen{width:100vw!important;height:100vh!important;position:fixed!important}
+
+
+#ontology-workspace .ontology-toolbar{margin-top:14px}
+#ontology-workspace .cgx-stats{flex-wrap:wrap}
+#ontology-workspace .cg-force-legend{gap:7px 12px}
+#ontology-workspace .cg-force-legend:empty{display:none}
+#ontology-workspace .ontology-graph-empty{margin:85px 20px 0;color:var(--muted);text-align:center}
+#ontology-workspace .cgx-detail .inspector-head,
+#ontology-workspace .cgx-detail .inspector-body,
+#ontology-workspace .cgx-detail .inspector-actions{padding:0;background:transparent;border:0}
+#ontology-workspace .cgx-detail .inspector-body{overflow:visible}
+#ontology-workspace .cgx-detail .inspector-head .close{top:0;right:0}
+#ontology-workspace .cgx-detail .inspector-actions{margin-top:16px;flex-wrap:wrap}
+#ontology-workspace .cgx-detail .ontology-neighborhood{padding:10px 0;border-bottom:1px solid var(--line)}
+#ontology-workspace .cgx-detail .ontology-neighborhood button{grid-column:1/-1;justify-self:start}
+#ontology-workspace .cgx-detail .node-id{overflow-wrap:anywhere}
+#ontology-workspace .cgx-detail .related-node{padding:8px}
+#ontology-workspace .cgx-detail .detail-code{white-space:pre-wrap;overflow-wrap:anywhere}
+#project-workbench .filter-tabs.wb-section-tabs{gap:4px;border-bottom:1px solid #e4ddec}
+#project-workbench .wb-section-tabs .filter-tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:10px 16px;font-size:12px}
+#project-workbench .wb-section-tabs .filter-tab.active{color:#7956b4;border-bottom-color:#8461bd}
+#project-workbench #wb-explore-graph.cg-force-surface{background:#fff;border:1px solid #ded9e7}
+#project-workbench #wb-explore-graph .cg-force-controls{top:12px}
+#project-workbench #wb-explore-graph .cg-force-status{top:22px}

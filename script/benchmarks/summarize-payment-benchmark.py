@@ -1,0 +1,25 @@
+# coding: utf-8
+from pathlib import Path
+import json,statistics,csv
+root=Path(__file__).resolve().parents[2];base=root/'.runtime/benchmarks/payment-knowledge-content-20261112';diag=root/'.runtime/benchmarks/payment-knowledge-20261112';out=root/'docs/benchmarks';out.mkdir(exist_ok=True)
+def lines(p):return [json.loads(l) for l in p.read_text().splitlines() if l]
+requests=lines(base/'requests.jsonl');finish=[r for r in requests if r['event']=='finish'];rows=[]
+for name in ['A1','B1','C1','B2','C2','A2','C3','A3','B3']:
+ d=json.loads((base/name/'result.json').read_text());r=next(r for r in finish if r['trial']==name);u=r['usage'];attempt=d['attempts'][0];v=attempt.get('validation',{});hidden=v.get('hidden');suites=v.get('suites',[]);fixed=[s for s in suites if 'AiBatchSettlementTest' not in s['name']];fixed_total=sum(s['tests'] for s in fixed);fixed_failed=sum(s['errors']+s['failures']+s['skipped'] for s in fixed)
+ log=base/name/'round-1.test.log';errors=[l for l in log.read_text().splitlines() if l.startswith('[ERROR]')] if log.exists() else []
+ stage='all_passed' if d['passed'] else 'production_compile' if any('/src/main/java/' in l for l in errors) else 'test_compile' if any('/src/test/java/' in l for l in errors) else 'tests_failed' if suites else 'no_implementation'
+ row={'trial':name,'group':name[0],'requests':d['calls'],'promptTokens':u['prompt_tokens'],'cacheHitTokens':u.get('prompt_cache_hit_tokens',u.get('prompt_tokens_details',{}).get('cached_tokens',0)),'cacheMissTokens':u.get('prompt_cache_miss_tokens'),'outputTokens':u['completion_tokens'],'totalTokens':u['total_tokens'],'firstContentMs':r.get('firstContentMs'),'modelMs':r['totalMs'],'opencodeMs':attempt['agent']['ms'],'testMs':attempt.get('test',{}).get('ms',0),'trialMs':d['totalMs'],'fixedTestsRun':fixed_total,'fixedTestsPassed':fixed_total-fixed_failed,'hiddenTestsRun':hidden['tests'] if hidden else 0,'hiddenTestsPassed':hidden['tests']-hidden['errors']-hidden['failures']-hidden['skipped'] if hidden else 0,'fixedGatePassed':fixed_total==75 and fixed_failed==0,'allTestsPassed':d['passed'],'stage':stage,'evidenceChars':d['evidenceChars'],'errors':errors[:12],'session':d.get('session')};rows.append(row)
+groups={}
+for g in ['A','B','C']:
+ rr=[r for r in rows if r['group']==g];groups[g]={'runs':3,'completePasses':sum(r['allTestsPassed'] for r in rr),'fixedGatePasses':sum(r['fixedGatePassed'] for r in rr),'productionCompiled':sum(r['stage'] not in ['production_compile','no_implementation'] for r in rr),'medians':{},'means':{},'ranges':{}}
+ for k in ['requests','promptTokens','cacheHitTokens','cacheMissTokens','outputTokens','totalTokens','firstContentMs','modelMs','testMs','trialMs']:
+  values=[r[k] for r in rr if r[k] is not None];groups[g]['medians'][k]=statistics.median(values);groups[g]['means'][k]=statistics.mean(values);groups[g]['ranges'][k]=[min(values),max(values)]
+for g in ['B','C']:groups[g]['medianChangeVsA_pct']={k:(groups[g]['medians'][k]/groups['A']['medians'][k]-1)*100 for k in ['promptTokens','totalTokens','firstContentMs','modelMs','trialMs']}
+diaglines=lines(diag/'requests.jsonl');df=[r for r in diaglines if r['event']=='finish'];usage_summary=lambda rr:{'requests':len(rr),'promptTokens':sum(r.get('usage',{}).get('prompt_tokens',0) for r in rr),'outputTokens':sum(r.get('usage',{}).get('completion_tokens',0) for r in rr),'totalTokens':sum(r.get('usage',{}).get('total_tokens',0) for r in rr),'missingUsage':sum(not r.get('usage') for r in rr)}
+summary={'design':'fixed-context first-generation, not time-to-success','groups':groups,'trials':rows,'mainUsage':usage_summary(finish),'diagnosticUsageExcluded':usage_summary(df),'allUsage':usage_summary(finish+df),'authorizedRequestsCap':54,'localFrozenRetrieval':json.loads((base/'local-retrieval-timing.json').read_text()),'limitations':['Original agent workflow was interrupted by output parser errors and permission/step-limit issues; excluded from causal comparison','Main comparison disables tools for all groups and uses one model request by design; cannot estimate interaction reduction','First generation only; no autonomous test/repair loop in primary comparison','Only 3 repeats per arm and one requirement; no production ROI or P95 inference','All full builds failed; no time/cost to successfully deliver estimate','Snapshot/source snippets restricted to 6 files 198 lines; not a full-repo exploration baseline']}
+assert summary['allUsage']['requests']<=54
+(out/'payment-content-comparison.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n');(out/'payment-content-requests.json').write_text(json.dumps(finish,indent=2)+'\n')
+cols=[k for k in rows[0] if k not in ['errors','session']]
+with (out/'payment-content-comparison.csv').open('w') as f:
+ w=csv.DictWriter(f,fieldnames=cols);w.writeheader();w.writerows({k:r[k] for k in cols} for r in rows)
+print(json.dumps({'groups':groups,'mainUsage':summary['mainUsage'],'diagnosticUsageExcluded':summary['diagnosticUsageExcluded'],'allUsage':summary['allUsage'],'stages':[{k:r[k] for k in ['trial','stage','fixedTestsPassed','totalTokens','modelMs']} for r in rows]},ensure_ascii=False,indent=2))

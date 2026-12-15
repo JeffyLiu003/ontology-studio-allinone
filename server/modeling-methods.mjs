@@ -10,7 +10,7 @@ export function prepareModels(data,project){
   data.models[file]={model_type:kind,version:'1.0',domain:project.name,modelingMode:'EVIDENCE_CANDIDATE',...(data.models[file]||{}),[list]:candidates};
  }
  data.manifest.model_files=Object.keys(data.models);
- data.manifest.modeling_limits=['v6十一模型。新增模型只保留明确文档候选或人工定义；源码适配器暂不自动识别事件投递、场景链路与持久化映射。空集合不是已完成建模。','不将同步调用自动认定为事件协同，M4事件场景与M6人工流程分开。完整v6语义检查尚未实现。'];
+ data.manifest.modeling_limits=['v6十一模型。源码可识别部分 Spring 接口和 JPA 显式映射，事件投递和跨对象场景仍需文档或人工补充。空集合不是已完成建模。','不将同步调用自动认定为事件协同，M4事件场景与M6人工流程分开。完整v6语义检查尚未实现。'];
  data.manifest.source_framework=data.manifest.source_framework||data.manifest.framework;data.manifest.framework='ontology_modeling_framework_v6.md';data.manifest.limitations=[...new Set([...(data.manifest.limitations||[]),...data.manifest.modeling_limits])];
  data.counts={...data.counts,...Object.fromEntries(Object.keys(EXTRA).map(k=>[k,data.nodes.filter(n=>n.model===k).length]))};
  return data;

@@ -303,7 +303,8 @@ export function searchGraph(graph, query, tests, limit = 30) {
     graph.nodes.forEach((n, i)=>{
         if (n.kind === 'import' || !tests && ix.test[i]) return;
         const name = n.name.toLowerCase();
-        const score = name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : n.kind === 'file' && n.filePath.toLowerCase().includes(q) ? 3 : -1;
+        const full = (n.qualifiedName || '').toLowerCase().replaceAll('::','.');
+        const score = full===q || full.endsWith('.'+q) || (n.signature && (full+' '+n.signature.toLowerCase()).includes(q)) ? 0 : name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : n.kind === 'file' && n.filePath.toLowerCase().includes(q) ? 3 : -1;
         if (score >= 0) found.push([
             score,
             i

@@ -14,15 +14,26 @@ class SourceFlow:
   while i<end:
    while i<end and self.mask[i].isspace():i+=1
    if i>=end:break
-   n,i=self.statement(i,end);arr.append(n)
+   n,k=self.statement(i,end)
+   if k<=i or k>end:break
+   arr.append(n);i=k
   return arr
  def statement(self,i,end):
   start=i
+  def opaque():
+   return dict(kind='statement',text=self.s[i:end].strip(),start=i,end=end),end
+  if i>=end:return opaque()
   if self.mask[i]=='{':
-   e=close(self.mask,i,'{','}');return dict(kind='block',children=self.block(i+1,e),start=i,end=e+1),e+1
+   e=close(self.mask,i,'{','}')
+   if not i<e<end:return opaque()
+   return dict(kind='block',children=self.block(i+1,e),start=i,end=e+1),e+1
   m=re.match(r'(if|for|while|synchronized)\b',self.mask[i:])
   if m:
-   kind=m[1];p=self.mask.index('(',i);pe=close(self.mask,p);j=pe+1
+   kind=m[1];p=self.mask.find('(',i,end)
+   if p<0:return opaque()
+   pe=close(self.mask,p)
+   if not p<pe<end:return opaque()
+   j=pe+1
    while j<end and self.mask[j].isspace():j+=1
    child,k=self.statement(j,end);n=dict(kind=kind,condition=self.s[p+1:pe].strip(),yes=child,start=start,end=k)
    z=k
@@ -35,14 +46,21 @@ class SourceFlow:
   if re.match(r'try\b',self.mask[i:]):
    j=i+3
    while j<end and self.mask[j].isspace():j+=1
-   if self.mask[j]=='(':j=close(self.mask,j)+1
+   if j>=end:return opaque()
+   if self.mask[j]=='(':
+    j=close(self.mask,j)+1
+    if j<=i:return opaque()
    while j<end and self.mask[j].isspace():j+=1
    child,k=self.statement(j,end);catches=[];final=None
    while k<end:
     z=k
     while z<end and self.mask[z].isspace():z+=1
     if re.match(r'catch\b',self.mask[z:]):
-     p=self.mask.index('(',z);pe=close(self.mask,p);st=pe+1
+     p=self.mask.find('(',z,end)
+     if p<0:return opaque()
+     pe=close(self.mask,p)
+     if not p<pe<end:return opaque()
+     st=pe+1
      while st<end and self.mask[st].isspace():st+=1
      ch,k=self.statement(st,end);catches.append((self.s[p+1:pe].strip(),ch))
     elif re.match(r'finally\b',self.mask[z:]):
@@ -125,11 +143,9 @@ def enrich(ROOT,objs,vals,beh,rules,flows,screens,nodes,edges,node,edge,evidence
   cl=j.classes.get(v['evidence'][0]['path'])
   if cl:v['attributes']=[dict(name=f['name'],label=f['name'],type=typ(f['javaType']),javaType=f['javaType'],sourceLine=f['line']) for f in cl['fields']]
  for b in beh:
-  cl=j.classes[b['evidence'][0]['path']];cm=j.findmethod(cl,b['id'].rsplit('_',1)[-1]);methodmap[b['id']]=cm
-  if b['context']=='iam' and b['id'].endswith('AuthController_verify'):
-   b['behaviorType']='QUERY';b['m7Applicability']='TECHNICAL_TOKEN_VERIFICATION'
+  cl=j.classes[b['evidence'][0]['path']];cm=next((m for m in cl['methods'] if m['name']==b['methodName'] and m['line']>=b['evidence'][0]['line']),None);methodmap[b['id']]=cm
   if not cm:issues.append(dict(id=b['id'],issue='NO_CONTROLLER_METHOD'));continue
-  app=next((c['method'] for c in j.calls(cm) if '/application/'in c['target']['key'] and c['method']),None);implmap[b['id']]=app
+  app=next((c['method'] for c in j.calls(cm) if c['method'] and (c['target']['name'].endswith(('Service','Facade','UseCase','Handler')) or '/application/' in c['target']['key'])),None);implmap[b['id']]=app
   tr=j.trace(app,4) if app else [];traces[b['id']]=tr
   b['implementation']=[dict(className=m['cls']['name'],method=m['name'],evidence=[evidence(m['cls']['path'],m['line'])]) for m in tr]
   if app:
@@ -159,18 +175,18 @@ def enrich(ROOT,objs,vals,beh,rules,flows,screens,nodes,edges,node,edge,evidence
   if a in usedids and b in usedids and a!=b and not any(e['source']==a and e['target']==b and e['label']==label for e in edges):edges.append(dict(source=a,target=b,label=label,status=status,**kw))
  def sources(b,tr):
   found={};c=b['context']
-  for m in tr:
-   text=m['body']+' '+m['returnType'];called={x['receiver'] for x in j.calls(m)}
+  for m in [methodmap.get(b['id']),*tr]:
+   if not m:continue
+   text=masked(m['body'])+' '+m['returnType'];called=set(re.findall(r'\b(\w+)\s*\.',text))
    for f in m['cls']['fields']:
-    if f['name']in called:text+=' '+f['javaType']
+    if f['name'] not in called:continue
+    text+=' '+f['javaType']
+    repo=j.resolve(c,f['javaType'],m['cls']['imports'])
+    if repo:
+     ref=re.search(r'\b(?:JpaRepository|CrudRepository|PagingAndSortingRepository|BaseMapper)\s*<\s*(\w+)',repo['mask'])
+     if ref:text+=' '+ref[1]
    for o in roots.values():
     if o['context']==c and (re.search(r'\b'+o['alias']+r'\b',text) or o['alias']+'Repository'in text):found[o['id']]=o
-  if c=='bff':
-   for pair in [('account','Account'),('card','Card'),('customer','Customer'),('transaction','TransactionRecord')]:
-    if pair in byalias:found[byalias[pair]['id']]=byalias[pair]
-  if c=='search':
-   for pair in [('customer','Customer'),('transaction','TransactionRecord')]:
-    if pair in byalias:found[byalias[pair]['id']]=byalias[pair]
   if not found and b['ownerEntity']in roots:found[b['ownerEntity']]=roots[b['ownerEntity']]
   return list(found.values())
  def schema(t,c,prefix='',depth=0,stack=(),bindings=None):
@@ -250,38 +266,7 @@ def enrich(ROOT,objs,vals,beh,rules,flows,screens,nodes,edges,node,edge,evidence
        if ent['alias']==o['alias']:
         field=next((a['name']for a in parent['attributes']if o['alias']in a['javaType']),ent['alias']);candidates.append(aliases[parent['id']]+'.'+field+'.'+attr)
    if len(candidates)==1:col.update(sourceExpression=candidates[0],conversionExpression=mapping,mappingStatus='DTO_CONSTRUCTOR_VERIFIED')
- # Exact business semantics for important composite/statistical queries.
- def getq(c,fragment):return None if os.environ.get('ONTOLOGY_PROFILE')!='carddemo' else next((q for q in queries if q['context']==c and fragment in q['behaviorRef']),None)
- q=getq('transaction','ReportController')
- if q:
-  q['name']='交易明细与三级汇总报表'
-  aliases={o['objectRef']:o['alias']for o in q['sourceObjects']};base=aliases.get('AGG-transaction-TransactionRecord','s1');q.update(objectType='STATISTICAL_QUERY',description='按处理时间戳日期闭区间过滤，按卡号汇总；分页仅截取明细，pageTotal 为当前页，grandTotal 与 accountTotals 基于全量过滤结果',groupBy=[base+'.cardNumber'],conditions=[dict(conditionId='DATE_FROM',leftExpression=base+'.processedTimestamp',operator='GE',parameterRef='startDate',description='startDate.atStartOfDay()'),dict(conditionId='DATE_TO',leftExpression=base+'.processedTimestamp',operator='LE',parameterRef='endDate',description='endDate.atTime(LocalTime.MAX)')],aggregationSemantics=dict(pageTotal='SUM(pageRows.amount)',grandTotal='SUM(filteredRows.amount)',accountTotals='GROUP BY cardNumber; SUM(filteredRows.amount)',referenceIntegrity='类型或分类缺失时整份报表失败'),lineageStatus='CURATED_SOURCE_VERIFIED')
-  for col in q['resultColumns']:
-   if col['name']=='pageTotal':col.update(sourceExpression='SUM(PAGE('+base+').amount)',aggregateFunction='SUM',mappingStatus='SOURCE_VERIFIED')
-   elif col['name']=='grandTotal':col.update(sourceExpression='SUM('+base+'.amount)',aggregateFunction='SUM',mappingStatus='SOURCE_VERIFIED')
-   elif col['name']=='accountTotals[].total':col.update(sourceExpression='SUM('+base+'.amount) GROUP BY '+base+'.cardNumber',aggregateFunction='SUM',mappingStatus='SOURCE_VERIFIED')
- q=getq('ledger','TrialBalanceController')
- if q:
-  q.update(objectType='STATISTICAL_QUERY',description='按 postedAt 的月初到下月初半开区间汇总科目借贷发生额；包含被冲正原分录及其反向分录，不包含期初余额',groupBy=[next((x['alias'] for x in q['sourceObjects'] if x['objectRef']=='AGG-ledger-JournalEntry'),'s2')+'.lines.accountCode'],aggregationSemantics=dict(debitTotal='SUM(lines.amount WHERE direction=DR)',creditTotal='SUM(lines.amount WHERE direction=CR)',netAmount='debitTotal - creditTotal',balanced='totalDebit.compareTo(totalCredit) == 0'),lineageStatus='CURATED_SOURCE_VERIFIED')
- q=getq('bff','CustomerOverviewController')
- if q:q.update(objectType='DETAIL_QUERY',description='以 accountId 获取账户额度骨架；取卡列表中第一张含 customerId 的卡定位客户；最近交易最多5条。账户失败终止，其他下游异常降级',composition=dict(strategy='REST_SERIAL_AGGREGATION',customerSelection='first nonblank CardSummary.customerId',recentTransactions=5,requiredSource='account-service',optionalSources=['card-service','customer-service','transaction-service']),lineageStatus='CURATED_SOURCE_VERIFIED')
- q=getq('search','SearchController')
- if q:q.update(objectType='LIST_QUERY',description='客户在本地按ID/姓名包含过滤；交易仅在q为11位账户号或16位卡号时查询。ALL部分失败降级，全失败或指定类型下游失败返回503',composition=dict(strategy='UNION_TYPED_RESULTS',join=False,transactionQuery='q matches 11 digits OR 16 digits',limit='first limit results; total before truncation'),lineageStatus='CURATED_SOURCE_VERIFIED')
- q=getq('reporting','ReportRunController_get')
- if q:q.update(objectType='REPORT',description='已生成报表运行及固定结果行：dimension、amount、detail。此查询读取已落库结果，不触发重新生成',reportOptions=dict(title='已生成报表结果',layout='TABLE',groupFields=[],subtotalFields=[],totalFields=[],exportFormats=[],emptyValueDisplay=''),notes='REPORT 表示固定结果结构；当前服务没有 XLSX/CSV/PDF 导出端点，不虚构导出能力。')
  for q in queries:
-  if q['behaviorRef']=='transaction_ReportController_transactions':
-   for p in q['parameters']:
-    if p['name']in ['startDate','endDate']:p.update(allowedOperators=['GE']if p['name']=='startDate'else['LE'],sourceField='s1.processedTimestamp')
- # joins are only declared where a key relationship is evidenced; retrieval is application-side, never cross-DB SQL.
- join_specs={'bff':[('account','Account','card','Card','accountId','accountId','REST_ASSOCIATION'),('card','Card','customer','Customer','customerId','customerId','FIRST_CARD_CUSTOMER_LOOKUP'),('account','Account','transaction','TransactionRecord','accountId','accountId','REST_RECENT_TRANSACTIONS')], 'reporting':[('reporting','ReportRun','reporting','ReportRow','runId','runId','REPOSITORY_LOOKUP')], 'notification':[('notification','Notification','notification','NotificationTemplate','templateCode','templateCode','TEMPLATE_LOOKUP')], 'transaction':[('transaction','TransactionRecord','transaction','TranType','typeCode','typeCode','REFERENCE_LOOKUP')]}
- for q in queries:
-  aliases={o['objectRef']:o['alias']for o in q['sourceObjects']}
-  for ac,an,bc,bn,af,bf,strategy in (join_specs.get(q['context'],[]) if os.environ.get('ONTOLOGY_PROFILE')=='carddemo' else []):
-   aa=byalias.get((ac,an));bb=byalias.get((bc,bn))
-   if aa and bb and aa['id']in aliases and bb['id']in aliases:q['joins'].append(dict(joinId='J'+str(len(q['joins'])+1),joinType='LEFT',leftSource=aliases[aa['id']],rightSource=aliases[bb['id']],conditionExpression=aliases[aa['id']]+'.'+af+' == '+aliases[bb['id']]+'.'+bf,executionStrategy=strategy,notes='应用层读取关联，不是数据库跨库 JOIN'))
-  if os.environ.get('ONTOLOGY_PROFILE')=='carddemo' and q['context']=='transaction' and 'AGG-transaction-TransactionRecord'in aliases and 'AGG-transaction-TranCategory'in aliases:
-   left=aliases['AGG-transaction-TransactionRecord'];right=aliases['AGG-transaction-TranCategory'];q['joins'].append(dict(joinId='J'+str(len(q['joins'])+1),joinType='LEFT',leftSource=left,rightSource=right,conditionExpression=left+'.typeCode == '+right+'.typeCode AND '+left+'.categoryCode == '+right+'.categoryCode',executionStrategy='COMPOSITE_REFERENCE_LOOKUP'))
   n=next(n for n in nodes if n['id']==q['id']);n['label']=q['name'];n.update({k:v for k,v in q.items()if k not in ['id','name','context']})
  # M6: replace single illustrative flow with source-level application workflows, including real conditions and catch paths.
  oldf={n['id']for n in nodes if n['model']=='M6'};nodes[:]=[n for n in nodes if n['model']!='M6'];edges[:]=[e for e in edges if e['source']not in oldf and e['target']not in oldf];usedids.difference_update(oldf);flows=[]
@@ -289,17 +274,13 @@ def enrich(ROOT,objs,vals,beh,rules,flows,screens,nodes,edges,node,edge,evidence
   m=implmap.get(b['id'])
   if not m:continue
   # read-only endpoints do not acquire fictitious lifecycle flows; channel aggregation is an actual multi-service orchestration.
-  if b['behaviorType']=='QUERY' and b['context']not in ['bff','search']:continue
+  if b['behaviorType']=='QUERY':continue
   cfg=SourceFlow(m,evidence).build();fid='FLOW-'+b['id'];src=sources(b,traces.get(b['id'],[]))
   f=dict(id=fid,name=b['name']+' · 执行流程',flowType='COLLABORATION',description='从应用服务 '+m['cls']['name']+'.'+m['name']+' 恢复的控制流；调用内部实现及领域规则见 M2 implementation，不等同于引擎运行实例',businessObjectRefs=[o['id']for o in src],roleRefs=[],trigger=dict(triggerType='BEHAVIOR',behaviorRef=b['id']),preconditions=['遵循触发行为的接口校验与领域约束'],postconditions=['正常返回或按源码拒绝/异常结束；状态以实际持久化与事务为准'],version='1.1',context=b['context'],modelingLevel='APPLICATION_ORCHESTRATION',flowInterpretation='源码控制流的解释模型，非运行时追踪，非可直接执行审批配置',expressionLanguage='JAVA_SOURCE_NOT_RULE_DSL',evidence=[evidence(m['cls']['path'],m['line'])],exceptionPaths=b.get('exceptionPaths',[]),reviewRequired=True,**cfg)
   flows.append(f);append_node(fid,f['name'],'M6',b['context'],**{k:v for k,v in f.items()if k not in ['id','name','context']});append_edge(fid,b['id'],'由行为触发');
   for o in src:append_edge(fid,o['id'],'涉及业务对象')
- from lifecycle_flows import lifecycle_models
- for f in (lifecycle_models(beh,flows,objs) if os.environ.get('ONTOLOGY_PROFILE')=='carddemo' else []):
-  flows.append(f);append_node(f['id'],f['name'],'M6',f['context'],**{k:v for k,v in f.items() if k not in ['id','name','context']})
-  for a in f['activities']:
-   if a.get('subFlowRef'):append_edge(f['id'],a['subFlowRef'],'调用执行子流程','MAPPED')
-
+ from java_rules import extract
+ extract(j,beh,traces,methodmap,rules,nodes,edges,evidence)
  # API screens now include query data-source binding, directly traceable by behavior.
  for screen in screens:
   qrefs=[b['queryReportRef']for b in beh if b.get('queryReportRef') and any(a['behaviorRef']==b['id']for a in screen['actions'])]
@@ -311,8 +292,6 @@ def enrich(ROOT,objs,vals,beh,rules,flows,screens,nodes,edges,node,edge,evidence
  for c,label in CN.items():
   commands=[b for b in beh if b['context']==c and b['behaviorType']=='COMMAND'];qb=[b for b in beh if b['context']==c and b['behaviorType']=='QUERY' and b.get('m7Applicability')!='TECHNICAL_TOKEN_VERIFICATION'];fs=[f for f in flows if f['context']==c];qs=[q for q in queries if q['context']==c]
   status='SOURCE_ENTRY_COVERED' if all(any(f['trigger'].get('behaviorRef')==b['id'] for f in fs) for b in commands) and len(qs)==len(qb) else 'REVIEW_REQUIRED'
-  if c=='installment':status='WIP_NO_ENDPOINTS'
-  elif c=='web':status='UI_ONLY_NO_OWN_BUSINESS_FLOW'
-  elif c in ['bff','search']:status='READ_ORCHESTRATION'
-  coverage.append(dict(context=c,name=label,commands=len(commands),queries=len(qb),flows=len(fs),lifecycleFlows=sum(f['modelingLevel']=='BUSINESS_LIFECYCLE' for f in fs),queryModels=len(qs),m6Status=status,m7Status='SOURCE_CONTRACT_COVERED' if len(qb)==len(qs) and qb else 'NOT_APPLICABLE' if c in ['web','installment']else 'REVIEW_REQUIRED'))
+  if not commands and not qb:status='NO_ENDPOINTS'
+  coverage.append(dict(context=c,name=label,commands=len(commands),queries=len(qb),flows=len(fs),lifecycleFlows=sum(f['modelingLevel']=='BUSINESS_LIFECYCLE' for f in fs),queryModels=len(qs),m6Status=status,m7Status='SOURCE_CONTRACT_COVERED' if len(qb)==len(qs) and qb else 'NOT_APPLICABLE' if not qb else 'REVIEW_REQUIRED'))
  return dict(queries=queries,flows=flows,coverage=coverage,extractionIssues=issues,index=j,methodmap=methodmap)

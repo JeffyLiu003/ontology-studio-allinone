@@ -1,4 +1,6 @@
+import {knowledgePacket} from './knowledge-packet.mjs';
 export function codingContext(data,input={}){
+ if(input.format||input.budgetTokens!==undefined)return knowledgePacket(data,input);
  if(!Array.isArray(input.ids))throw Error('请选择业务定义');
  const s=data.semantic, requested=[...new Set(input.ids)];
  if(!String(input.requirement||'').trim())throw Error('请填写编码需求');

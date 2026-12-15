@@ -1,3 +1,5 @@
+import {knowledgePacket} from './knowledge-packet.mjs';
+import {matchSymbols} from './symbol-mapping.mjs';
 import {partitionedPage} from './codegraph/codegraph-partitions.mjs';
 import {existsSync,readFileSync,writeFileSync,mkdirSync,readdirSync,statSync,realpathSync,lstatSync,rmSync} from 'node:fs';
 import {resolve,join,dirname,relative,sep,delimiter} from 'node:path';
@@ -80,13 +82,9 @@ export class CodegraphPlatform{
   return {path:node.filePath,nodeId,codeSnapshot:build.graph_snapshot,from,to,total:lines.length,code:lines.slice(from-1,to).join('\n'),sha256:sha(Buffer.from(text)),snapshotSource:true,currentAvailable,currentMatchesIndex,notice:'展示冻结索引所匹配的源码；当前工作区是否相同另行核验'};
  }
  candidates(p,{materialId='primary',codeSnapshot,ontologySnapshot,modelId}={}){
-  const{graph,metadata}=this.graph(p,materialId,codeSnapshot),data=this.workbench.data(p,ontologySnapshot),prefix=materialId+'/',rows=[];
-  const byFile=new Map();for(const node of graph.nodes){if(!byFile.has(node.filePath))byFile.set(node.filePath,[]);byFile.get(node.filePath).push(node)}
-  const definitions=data.nodes.filter(n=>n.model!=='CTX'&&(!modelId||n.id===modelId));if(modelId&&!definitions.length)bad('本体定义不属于此快照',404);
-  for(const model of definitions){for(const e of model.evidence||[]){if(typeof e.path!=='string'||!Number.isInteger(e.line)||e.line<1)continue;let path=e.path;if(path.startsWith(prefix))path=path.slice(prefix.length);else if(materialId!=='primary'||model.materialId&&model.materialId!=='primary')continue;const text=graph.sources[path];if(text===undefined||sha(Buffer.from(text))!==e.sha256)continue;
-    const kinds=['M1','MM'].includes(model.model)?['class','interface','enum']:['method','function','route','class'];const matches=(byFile.get(path)||[]).filter(n=>kinds.includes(n.kind)&&n.startLine<=e.line+6&&n.endLine>=e.line).sort((a,b)=>(a.endLine-a.startLine)-(b.endLine-b.startLine));const best=matches.filter(n=>n.kind!=='class'||['M1','MM'].includes(model.model));
-    for(const n of (best.length?best:matches).slice(0,3))rows.push({modelId:model.id,model:model.model,label:model.label,nodeId:n.id,symbol:n.qualifiedName||n.name,path,sourceHash:e.sha256,line:e.line,codeSnapshot:metadata.snapshotId,ontologySnapshot:data.snapshot.id,materialId,status:'candidate',basis:'文件及源码哈希一致，声明范围接近；候选映射仍需人工核验'});
-   }}return [...new Map(rows.map(r=>[r.modelId+'|'+r.nodeId,r])).values()];
+  const {graph}=this.graph(p,materialId,codeSnapshot),data=this.workbench.data(p,ontologySnapshot);
+  if(modelId&&!data.nodes.some(n=>n.id===modelId&&n.model!=='CTX'))bad('本体定义不属于此快照',404);
+  return matchSymbols(data,graph,materialId,modelId);
  }
  linkRows(p,input={}){const materialId=input.materialId||'primary',latest=this.latest(p,materialId);return this.store.all('SELECT * FROM code_links WHERE project_id=? AND material_id=? ORDER BY created_at DESC',p.id,materialId).map(r=>({...r,stale:r.ontology_snapshot!==p.active_snapshot||r.code_snapshot!==latest?.graph_snapshot}))}
  decideLink(p,input){if(!['confirmed','rejected'].includes(input.status)||!String(input.reason||'').trim())bad('请选择映射处理方式并填写依据');if(input.ontologySnapshot!==p.active_snapshot||input.codeSnapshot!==this.latest(p,input.materialId||'primary')?.graph_snapshot)bad('本体或代码版本已变化，请刷新重新核验',409);const candidate=this.candidates(p,input).find(r=>r.modelId===input.modelId&&r.nodeId===input.nodeId);if(!candidate)bad('映射缺少版本一致的源码证据，不能确认');const id=uid('code_link');this.store.run('INSERT INTO code_links VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(project_id,ontology_snapshot,material_id,code_snapshot,model_id,node_id) DO UPDATE SET status=excluded.status,reason=excluded.reason,created_at=excluded.created_at',id,p.id,candidate.ontologySnapshot,candidate.materialId,candidate.codeSnapshot,candidate.modelId,candidate.nodeId,candidate.path,candidate.sourceHash,input.status,String(input.reason).slice(0,3000),new Date().toISOString());return {ok:true,notice:'代码映射处理已保存；不改变本体业务评审状态'}}
@@ -97,18 +95,56 @@ export class CodegraphPlatform{
   for(const node of nodes){if(remaining<=0||snippets.length>=12)break;if(!['method','function','route','class'].includes(node.kind))continue;const text=graph.sources[node.filePath];if(text===undefined)continue;const code=text.split('\n').slice(Math.max(0,node.startLine-1),Math.min(node.endLine,node.startLine+60)).join('\n').slice(0,remaining);remaining-=code.length;snippets.push({nodeId:node.id,path:node.filePath,from:node.startLine,sha256:sha(Buffer.from(text)),code})}
   return {metadata,nodes,edges:edges.slice(0,300),snippets,total,truncated:total>nodes.length||edges.length>300,hops,direction,sourceBudgetChars:24000,notice:'静态代码关系及候选影响范围；不证明运行时派发、跨服务效果或测试通过'};
  }
+ mappings(p,data,materialId,codeSnapshot){
+  const {graph}=this.graph(p,materialId,codeSnapshot);
+  const saved=new Map(this.linkRows(p,{materialId}).filter(s=>s.ontology_snapshot===data.snapshot.id&&s.code_snapshot===codeSnapshot)
+    .map(s=>[s.model_id+'|'+s.node_id,s.status]));
+  return matchSymbols(data,graph,materialId).map(m=>({...m,status:saved.get(m.modelId+'|'+m.nodeId)||'candidate'}))
+    .filter(m=>m.status!=='rejected'&&(m.confidence==='exact'||m.status==='confirmed'))
+    .sort((a,b)=>Number(b.status==='confirmed')-Number(a.status==='confirmed'));
+ }
+ joint(p,data,input){
+  const {materialId='primary',codeSnapshot,ids}=input;
+  const mappings=this.mappings(p,data,materialId,codeSnapshot).filter(m=>ids.includes(m.modelId));
+  const checks=new Map();
+  for(const m of mappings){
+    if(!checks.has(m.path))checks.set(m.path,this.source(p,materialId,codeSnapshot,m.nodeId).currentMatchesIndex);
+    m.currentMatchesIndex=checks.get(m.path);
+  }
+  const nodeIds=[...new Set(mappings.map(m=>m.nodeId))].slice(0,20);
+  return {materialId,codeSnapshot,mappings,code:nodeIds.length?this.context(p,{...input,materialId,nodeIds}):null};
+ }
  async handle(p,action,method,input){
   const materialId=input.materialId||'primary';
   if(action===''&&method==='GET')return this.state(p);
   if(action==='build'&&method==='POST')return this.start(p,input);
   if(action==='view'&&method==='GET'){const{graph,metadata}=this.graph(p,materialId,input.codeSnapshot);const settings=this.settings(),asked={grouping:input.grouping==='details'?'details':'auto',level:['dir','file','symbol'].includes(input.level)?input.level:undefined,scope:input.scope||'',tests:input.tests==='true',kinds:input.kinds?String(input.kinds).split(',').slice(0,12):[],relation:input.relation||'',focus:input.focus||'',hops:Number(input.hops)===2?2:1};let selectedGraph=graph;if(asked.focus&&['in','out'].includes(input.direction)){const ids=new Set([asked.focus]);let frontier=new Set(ids);for(let i=0;i<asked.hops;i++){const next=new Set();for(const e of graph.edges){if(input.direction==='out'&&frontier.has(e.source))next.add(e.target);if(input.direction==='in'&&frontier.has(e.target))next.add(e.source)}for(const id of next)ids.add(id);frontier=next}selectedGraph={...graph,nodes:graph.nodes.filter(n=>ids.has(n.id)),edges:graph.edges.filter(e=>ids.has(e.source)&&ids.has(e.target))}}return {metadata,...partitionedPage(selectedGraph,asked,{...LIMITS,nodes:settings.maxViewNodes,links:settings.maxViewEdges}),notice:'仅绘制当前范围；搜索覆盖整个代码快照，静态调用不等于运行记录'}}
   if(action==='search'&&method==='GET'){const{graph,metadata}=this.graph(p,materialId,input.codeSnapshot);return {metadata,results:searchGraph(graph,String(input.query||'').slice(0,200),input.tests==='true',Math.min(100,Math.max(1,Number(input.limit)||30)))}}
-  if(action==='node'&&method==='GET'){const{graph,metadata}=this.graph(p,materialId,input.codeSnapshot);const detail=nodeDetail(graph,input.id,80);if(!detail)bad('代码节点不属于此快照',404);return {metadata,...detail}}
+  if(action==='node'&&method==='GET'){const{graph,metadata}=this.graph(p,materialId,input.codeSnapshot);const detail=nodeDetail(graph,input.id,80);if(!detail)bad('代码节点不属于此快照',404);
+   if(input.ontologySnapshot||input.baseline){
+    if(!input.codeSnapshot)bad('反查业务定义需固定代码快照');
+    const data=input.baseline?this.workbench.published(p,input.baseline):this.workbench.data(p,input.ontologySnapshot);
+    if(input.ontologySnapshot&&input.ontologySnapshot!==data.snapshot.id)bad('基线与请求快照不匹配');
+    const links=this.mappings(p,data,materialId,input.codeSnapshot).filter(m=>m.nodeId===input.id);
+    const currentMatchesIndex=this.source(p,materialId,input.codeSnapshot,input.id).currentMatchesIndex;
+    return {metadata,...detail,ontologySnapshot:data.snapshot.id,baseline:input.baseline||null,currentMatchesIndex,
+      mappings:links.slice(0,40),totalMappings:links.length,mappingsTruncated:links.length>40};
+   }
+   return {metadata,...detail}}
   if(action==='source'&&method==='GET')return this.source(p,materialId,input.codeSnapshot,input.id);
-  if(action==='links'&&method==='GET'){const codeSnapshot=input.codeSnapshot||this.latest(p,materialId)?.graph_snapshot;return {candidates:this.candidates(p,{...input,materialId,codeSnapshot}),decisions:this.linkRows(p,{materialId})}}
+  if(action==='links'&&method==='GET'){const codeSnapshot=input.codeSnapshot||this.latest(p,materialId)?.graph_snapshot;return {candidates:this.candidates(p,{...input,materialId,codeSnapshot}).filter(x=>!input.nodeId||input.nodeId===x.nodeId),decisions:this.linkRows(p,{materialId})}}
   if(action==='links'&&method==='POST')return this.decideLink(p,input);
   if(action==='context'&&method==='POST')return this.context(p,input);
-  if(action==='combined-context'&&method==='POST'){if(!input.codeSnapshot)bad('请固定代码图谱版本');if(!Array.isArray(input.ids)||!input.ids.length)bad('请选择本体元素');if(!input.ontologySnapshot&&!input.baseline)bad('请固定本体快照或已发布基线');const data=input.baseline?this.workbench.published(p,input.baseline):this.workbench.data(p,input.ontologySnapshot);const ontology=codingContext(data,input),matches=this.candidates(p,{materialId,codeSnapshot:input.codeSnapshot,ontologySnapshot:data.snapshot.id}).filter(r=>input.ids.includes(r.modelId)),saved=this.linkRows(p,{materialId}),usable=matches.filter(r=>saved.find(s=>s.ontology_snapshot===r.ontologySnapshot&&s.code_snapshot===r.codeSnapshot&&s.model_id===r.modelId&&s.node_id===r.nodeId)?.status!=='rejected');const nodeIds=[...new Set(usable.map(r=>r.nodeId))].slice(0,20);const code=nodeIds.length?this.context(p,{...input,materialId,nodeIds}):null;return {ontology,code,mappings:usable.map(r=>({...r,status:saved.find(s=>s.ontology_snapshot===r.ontologySnapshot&&s.code_snapshot===r.codeSnapshot&&s.model_id===r.modelId&&s.node_id===r.nodeId)?.status||'candidate'})),notice:'本体语义和代码结构分别保留版本与确认状态；候选映射不等于业务批准'}}
+  if(['combined-context','packet'].includes(action)&&method==='POST'){
+   if(!input.codeSnapshot)bad('请固定代码图谱版本');
+   if(!Array.isArray(input.ids)||!input.ids.length)bad('请选择本体元素');
+   if(!input.ontologySnapshot&&!input.baseline)bad('请固定本体快照或已发布基线');
+   const data=input.baseline?this.workbench.published(p,input.baseline):this.workbench.data(p,input.ontologySnapshot);
+   if(input.ontologySnapshot&&input.ontologySnapshot!==data.snapshot.id)bad('基线与请求快照不匹配');
+   const joint=this.joint(p,data,input);
+   if(action==='packet'||input.format||input.budgetTokens!==undefined)return knowledgePacket(data,input,joint);
+   return {ontology:codingContext(data,input),code:joint.code,mappings:joint.mappings,notice:'本体与代码版本独立；候选映射不代表业务批准'};
+  }
   if(action==='compare'&&method==='GET'){if(!input.from||!input.to)bad('请选择两个代码快照');const a=this.graph(p,materialId,input.from),b=this.graph(p,materialId,input.to),old=new Map(a.build.input_manifest.files.map(f=>[f.path,f.sha256])),next=new Map(b.build.input_manifest.files.map(f=>[f.path,f.sha256])),files={added:[...next.keys()].filter(k=>!old.has(k)),removed:[...old.keys()].filter(k=>!next.has(k)),changed:[...next.keys()].filter(k=>old.has(k)&&old.get(k)!==next.get(k))};return {from:a.metadata,to:b.metadata,files,notice:'按完整输入文件哈希比较；代码结构变化不等同于业务语义变化'}}
   if(action==='export'&&method==='GET'){const{graph,metadata}=this.graph(p,materialId,input.codeSnapshot);return {schemaVersion:graph.schemaVersion,metadata,nodes:graph.nodes,edges:graph.edges,sourceIncluded:false}}
   bad('代码图谱接口不存在',404);

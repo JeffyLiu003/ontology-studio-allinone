@@ -1,0 +1,76 @@
+[
+  {
+    "name": "settle",
+    "file": "PaymentOrderService.java",
+    "method": "settle",
+    "request": "支付清算准备新增预检方法。判断哪个状态可以发起新的下游过账，已完成时幂等返回不算发起。",
+    "enumType": "PaymentStatus",
+    "states": [
+      "RECEIVED",
+      "SCREENED",
+      "ACCEPTED",
+      "SETTLED",
+      "RETURNED",
+      "REJECTED"
+    ],
+    "expected": [
+      "ACCEPTED"
+    ],
+    "searchChecks": [
+      [
+        "支付清算",
+        "PaymentOrderService::settle"
+      ],
+      [
+        "账户冻结",
+        "HoldApplicationService::create"
+      ],
+      [
+        "计息",
+        "AccountApplicationService::accrueInterest"
+      ],
+      [
+        "授权决策",
+        "AuthorizationService::authorize"
+      ],
+      [
+        "分期计划计算器",
+        "ScheduleCalculator"
+      ]
+    ]
+  },
+  {
+    "name": "dispatch",
+    "file": "PaymentDispatchService.java",
+    "method": "dispatch",
+    "request": "支付派发新增预检方法。判断哪个状态允许进入筛查流程，不考虑筛查后的结果。",
+    "enumType": "PaymentStatus",
+    "states": [
+      "INIT",
+      "APPR",
+      "WAIT",
+      "SENT",
+      "ACK",
+      "SETT",
+      "RJCT",
+      "CANC"
+    ],
+    "expected": [
+      "WAIT"
+    ],
+    "searchChecks": [
+      [
+        "支付派发",
+        "PaymentDispatchService::dispatch"
+      ],
+      [
+        "支付审批",
+        "PaymentApplicationService::approve"
+      ],
+      [
+        "外汇汇率",
+        "FxRate"
+      ]
+    ]
+  }
+]

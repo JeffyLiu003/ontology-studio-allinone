@@ -1,3 +1,4 @@
+import {offlineBundle,archive} from './offline-bundle.mjs';
 import {toolCatalog} from '../skills/ontology-context-init/mcp/project-tools.mjs';
 import {CodegraphPlatform} from './codegraph-platform.mjs';
 import {decorateKnowledge} from './knowledge-governance.mjs';
@@ -36,7 +37,7 @@ export function createStudio(options={}){
  const python=options.python||process.env.ONTOLOGY_PYTHON||'python3';const runner=new JobRunner(store,ROOT,runtime,python);const cache=new Map();const projectCleanup=new ProjectCleanup(store,runtime);const deletion=new JobDeletion(store,runtime,cache,id=>projectCleanup.remove(id));
  const baselineInput=options.importBaseline||process.env.ONTOLOGY_IMPORT_BASELINE;const baseline=baselineInput?resolve(baselineInput):null;const source=options.baselineSource||process.env.ONTOLOGY_BASELINE_SOURCE||runtime;
  store.db.exec('CREATE TABLE IF NOT EXISTS platform_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)');
- if(!options.noSeed&&baseline&&!store.projects().length&&existsSync(baseline)){const data=JSON.parse(readFileSync(baseline,'utf8'));const p=store.createProject('CardDemo 信用卡核心',source);const saved=join(runtime,'snapshots','carddemo-baseline.json');writeFileSync(saved,JSON.stringify(data));store.snapshot(p.id,saved,data,'imported');}
+ if(!options.noSeed&&baseline&&!store.projects().length&&existsSync(baseline)){const data=JSON.parse(readFileSync(baseline,'utf8'));const p=store.createProject(String(data.manifest?.domain||'导入本体'),source,'local',null,method(data.manifest?.modeling_method));const saved=join(runtime,'snapshots','imported-baseline.json');writeFileSync(saved,JSON.stringify(data));store.snapshot(p.id,saved,data,'imported');}
  store.run("INSERT OR IGNORE INTO platform_settings VALUES('baseline_seed_attempted','1')");
  function snapshotFor(p,id){const s=id?store.one('SELECT * FROM snapshots WHERE id=? AND project_id=?',id,p.id):store.one('SELECT * FROM snapshots WHERE id=?',p.active_snapshot||'');if(!s)throw Object.assign(Error('该项目尚未生成本体模型，请先运行分析。'),{status:404});return s}
  function load(s){let data=cache.get(s.id);if(!data){data=JSON.parse(readFileSync(s.filename,'utf8'));cache.set(s.id,data);if(cache.size>5)cache.delete(cache.keys().next().value)}return data}
@@ -66,6 +67,14 @@ export function createStudio(options={}){
   const cancel=path.match(/^\/api\/jobs\/([^/]+)\/cancel$/);if(cancel&&req.method==='POST'){if(!codegraph.cancel(cancel[1])&&!workbench.cancel(cancel[1])&&!runner.cancel(cancel[1]))throw Error('此任务无法取消');return send({ok:true})}
   const match=path.match(/^\/api\/projects\/([^/]+)(?:\/(.*))?$/);
   if(match){const p=store.project(match[1]);if(!p)return send({error:'项目不存在'},404);if(u.searchParams.has('method')&&method(u.searchParams.get('method'))!==p.modeling_method)return send({error:'项目不属于当前建模方法'},409);const action=match[2]||'';
+   if(action==='agent/bundle'&&req.method==='GET'){
+    const {snapshot,materialId='primary',codeSnapshot,baseline}=Object.fromEntries(u.searchParams);
+    if(!snapshot||!codeSnapshot||baseline!==undefined)throw Error('离线全图包须固定本体草稿及代码快照，局部基线请使用范围查询');
+    const data=workbench.data(p,snapshot),{graph}=codegraph.graph(p,materialId,codeSnapshot);
+    const output=await archive(offlineBundle(data,graph,codegraph.mappings(p,data,materialId,codeSnapshot),materialId),python);
+    res.writeHead(200,{'Content-Type':'application/zip','Content-Disposition':'attachment; filename="ontology-bundle.zip"','Cache-Control':'no-store'});
+    return res.end(output);
+   }
    if(action==='codegraph'||action.startsWith('codegraph/')){const input=['POST','PUT'].includes(req.method)?await body(req):Object.fromEntries(u.searchParams);return send(await codegraph.handle(p,action==='codegraph'?'':action.slice(10),req.method,input));}
    if(action==='workbench'||action.startsWith('workbench/')){const input=['POST','PUT'].includes(req.method)?await body(req,action==='workbench/upload'?12000000:200000):Object.fromEntries(u.searchParams);return send(await workbench.handle(p,action.slice(10),req.method,input));}
    if(!action&&req.method==='DELETE')return send({ok:true,projectId:p.id,...projectCleanup.remove(p.id)});

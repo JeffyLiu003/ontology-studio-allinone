@@ -1,5 +1,5 @@
 """Evidence-bound Java/Spring/JPA contract extraction, without executing source."""
-import re,hashlib
+import re
 from java_introspection import masked,fields,close,split_args
 
 def enrich(data,root):
@@ -37,7 +37,9 @@ def enrich(data,root):
     field['line']=code[:at].count('\n')+1
     if re.search(r'@Transient\b',prior):continue
     col=re.search(r'@Column\s*\([^)]*\bname\s*=\s*"([^"]+)"',prior)
-    columns.append(dict(attributeRef=field['name'],column=col[1] if col else None,mappingStatus='EXPLICIT_ANNOTATION' if col else 'NAMING_STRATEGY_UNKNOWN',javaType=field['javaType'],evidence=[dict(path=ev['path'],line=field['line'],sha256=hashlib.sha256(text.encode()).hexdigest())]))
+    annotation=re.search(r'@Column\s*\(([^)]*)\)',prior)
+    sizes={k:int(v) for k,v in re.findall(r'\b(length|precision|scale)\s*=\s*(\d+)\b',annotation[1])} if annotation else {}
+    columns.append(dict(**sizes,attributeRef=field['name'],column=col[1] if col else None,mappingStatus='EXPLICIT_ANNOTATION' if col else 'NAMING_STRATEGY_UNKNOWN',javaType=field['javaType'],evidence=[dict(path=ev['path'],line=field['line'],sha256=ev['sha256'])]))
    value=dict(id='MM-'+n['id'],model='MM',label=n['label']+' · 持久化映射',name=n['label']+' · 持久化映射',context=n.get('context'),objectRef=n['id'],tableMappings=[dict(tableName=table[1] if table else None,mappingStatus='EXPLICIT_ANNOTATION' if table else 'NAMING_STRATEGY_UNKNOWN',columnMappings=columns)],evidence=proof,reviewRequired=True)
    extra['MM'].append(value);edges.append(dict(source=value['id'],target=n['id'],label='映射业务对象',status='EXTRACTED',evidence=proof))
  for key,file,listname,kind in [('MI','mi-interface-model.yaml','interfaces','INTERFACE'),('MM','mm-mapping-model.yaml','mappings','MAPPING')]:

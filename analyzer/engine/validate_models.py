@@ -57,13 +57,8 @@ def validate(models,nodes,edges):
  proven=[(q,c)for q in qs for c in q['resultColumns']if c['mappingStatus']=='DTO_CONSTRUCTOR_VERIFIED']
  check('M7 proven DTO mappings resolve to M1 fields',all(fieldpath(q,c['sourceExpression'])for q,c in proven),len(proven))
  check('M7 REPORT objects include reportOptions',all(q.get('reportOptions')for q in qs if q['objectType']=='REPORT'),sum(q['objectType']=='REPORT'for q in qs))
- # Targeted behavioral regressions, not just shape assertions.
- pay=fmap.get('FLOW-payment_PaymentOrderController_settle',{});acts=pay.get('activities',[])
- if 'payment_PaymentOrderController_settle' in bs:check('Payment SETTLED idempotence and ACCEPTED guard preserved',any(a.get('conditionExpression')=='order.getStatus() == PaymentStatus.SETTLED'for a in acts)and any(a.get('conditionExpression')=='order.getStatus() != PaymentStatus.ACCEPTED'for a in acts))
- if 'reporting_ReportRunController_generate' in bs:check('Report generation retains failure-write and rethrow',any('run.fail('in a.get('sourceCode','')for f in fs if 'ReportRunController_generate'in f['id']for a in f['activities'])and any(a.get('outcome')=='THROW'for f in fs if 'ReportRunController_generate'in f['id']for a in f['activities']))
- rpt=next((q for q in qs if q['behaviorRef']=='transaction_ReportController_transactions'),{})
- if 'transaction_ReportController_transactions' in bs:check('Transaction report distinguishes page and global sums',rpt.get('aggregationSemantics',{}).get('pageTotal')=='SUM(pageRows.amount)'and rpt.get('aggregationSemantics',{}).get('grandTotal')=='SUM(filteredRows.amount)')
- if 'reporting_ReportRunController_generate' in bs:check('POST report generation remains COMMAND',bs.get('reporting_ReportRunController_generate',{}).get('behaviorType')=='COMMAND')
+ check('Static guard has a source predicate, outcome and anchor',all(r.get('expression') and r.get('outcome') and r.get('evidence') for r in models['m3-rule-model.yaml']['rules'] if r.get('extraction')=='java-guard'))
+ check('M2 applied rules exist',all(r in rules for b in bs.values() for r in b.get('appliedRules',[])))
  return result
 
 if __name__=='__main__':

@@ -9,7 +9,7 @@
 3. 重启项目 OpenCode，或执行 `opencode reload` 后在 `/mcps` 检查 `ontology-local`。本机验收版本为 OpenCode 2.0.32。
 4. `opencode mcp list` 应显示 connected。如果后台服务的位置上下文漂移，可用 `opencode api mcp.list --param 'location[directory]=/项目绝对路径'` 明确指定位置。本次实测初次列表曾为空，刷新并在正确位置重新查询后连接成功；不能仅凭配置文件存在就判断接入成功。
 
-安装文件为 `.ontology-agent.json`、`.opencode/ontology-tools/{server.mjs,project-tools.mjs}`、项目级 `opencode.json` 和追加的 AGENTS 指令。保留旧 Skill 与原有指令，保留其他模型、权限和 MCP 配置。遇到同名配置或工具文件冲突时先拒绝，再由用户核对，不覆盖。已有 JSONC 或 `.opencode/opencode.json(c)` 时拒绝自动合并，界面提供手工配置；先运行 `node install-ontology-mcp.mjs --prepare-only`，仅准备绑定、工具文件和指令，保留 OpenCode 配置原文；再复制界面配置合并到已有文件。需要平台绑定的实际仓库才能执行安装。
+安装文件为 `.ontology-agent.json`、`.opencode/ontology-tools/{server.mjs,project-tools.mjs}`、项目级 `opencode.json` 和追加的 AGENTS 指令。同时安装项目 Skill 和兼容 CLI。只替换哈希匹配已知旧发行版本的工具，保留原有指令、其他模型、权限和 MCP 配置。遇到同名配置或工具文件冲突时先拒绝，再由用户核对，不覆盖。已有 JSONC 或 `.opencode/opencode.json(c)` 时拒绝自动合并，界面提供手工配置；先运行 `node install-ontology-mcp.mjs --prepare-only`，仅准备绑定、工具文件和指令，保留 OpenCode 配置原文；再复制界面配置合并到已有文件。需要平台绑定的实际仓库才能执行安装。
 
 OpenCode V2 使用 `mcp.servers`。本工具设置 `codemode:false`，直接展示专用工具；命令和 `--config` 都使用绝对路径，不依赖 Agent 的工作目录。平台或项目搬家后需重新核对配置；工具更新不静默覆盖用户改动。
 
@@ -22,7 +22,7 @@ OpenCode V2 使用 `mcp.servers`。本工具设置 `codemode:false`，直接展�
 | `ontology_context` | 根据真实定义 ID 读取规则、关系、问题与边界；默认一层，按需两层 |
 | `ontology_evidence` | 断言证据路径、行号、哈希；显式开启源码读取；当前源码已变则拒绝返回其内容作为旧证据 |
 | `code_search` | 固定 codeSnapshot/materialId，在完整索引中定位符号或文件 |
-| `code_symbol` | 从搜索返回的 ID 读取声明与直接关系 |
+| `code_symbol` | 从搜索返回的 ID 读取声明与直接关系。附带 snapshot 或 baseline 可反向查业务映射 |
 | `code_neighbors` | 默认一层、30节点、双向静态邻域，不附源码 |
 | `code_impact` | 默认入向两层、60节点，候选影响；不代表完整动态派发或必改清单 |
 | `code_evidence` | 冻结代码预览、行号、哈希及当前工作区匹配状态 |
@@ -50,6 +50,10 @@ MCP 工具是只读能力适配，不替代业务审批、测试执行或数据�
 
 本地证据保存在 `.runtime/acceptance/agent-tools/acceptance.json` 与 `tool-traces.jsonl`，不纳入源码共享包。接入配置备份仅本机保留。
 
-本轮没有重跑 AI Coding 或效能对照，不能声称 Token、模型调用数或端到端时间已经下降。需求裁剪与 Token 预算归 P0-1，真实自动检索对照归后续效能验收。
+## 任务知识包与实测
+
+`ontology_context` 和 `development_context` 支持 `stage`（analysis、design、development、testing、review）、`format`（compact、detailed）和 `budgetTokens`（1,000～16,000）。默认开发阶段、精简格式、3,000 估算 Token。已选定义超限时减少 ID，不会静默丢弃。联合查询的省略信息位于 `ontology.manifest.omitted`。旧版 HTTP 客户端不指定格式和预算时仍保留原响应。
+
+两工程的五组模型对照和 JSON 附件补测见[实测报告](benchmarks/p0-dual-graph-report.md)。
 
 协议参考：[OpenCode MCP 配置](https://opencode.ai/docs/mcp-servers/)、[OpenCode 配置优先级](https://opencode.ai/docs/config/)、[MCP stdio 传输](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)、[MCP tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)。

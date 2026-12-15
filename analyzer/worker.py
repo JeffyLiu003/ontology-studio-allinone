@@ -72,9 +72,9 @@ def main():
  for module in modules:
   mp=snapshot/'services'/module/'pom.xml'
   if not mp.exists():mp.write_text('<project><artifactId>'+module+'</artifactId></project>')
- profile='carddemo'if any('com/carddemo/payment/domain/model/PaymentOrder.java'in r.as_posix()for _,r in java)and any('com/carddemo/loan/'in r.as_posix()for _,r in java)else'java-spring'
- emit('生成七模型',f'适配器：{profile} · {len(modules)} 个源码模块',48)
- env={k:v for k,v in os.environ.items()if not k.startswith('PYTHON')};env['ONTOLOGY_PROFILE']=profile;env['ONTOLOGY_DOMAIN']=name;env['ONTOLOGY_COMMIT']=os.environ.get('ONTOLOGY_COMMIT','unavailable')
+ profile='java-spring'
+ emit('生成业务模型',f'适配器：{profile} · {len(modules)} 个源码模块',48)
+ env={k:v for k,v in os.environ.items()if not k.startswith('PYTHON')};env['ONTOLOGY_DOMAIN']=name;env['ONTOLOGY_COMMIT']=os.environ.get('ONTOLOGY_COMMIT','unavailable')
  # The only executed script is the platform-owned engine; repository scripts, builds and hooks are never executed.
  code="import sys,runpy;sys.path.insert(0,sys.argv[1]);sys.argv=sys.argv[2:];runpy.run_path(sys.argv[0],run_name='__main__')"
  result=subprocess.run([sys.executable,'-I','-c',code,str(ENGINE),str(ENGINE/'build_ontology.py'),str(snapshot),str(artifacts)],cwd=ENGINE,env=env,capture_output=True,text=True,timeout=180)
@@ -82,7 +82,7 @@ def main():
   validation=artifacts/'validation.json'
   failed=[c['check']for c in json.loads(validation.read_text())if not c.get('passed')]if validation.exists()else[]
   raise ValueError('分析器未完成：'+(result.stderr or result.stdout)[-2400:]+(' 未通过：'+'；'.join(failed[:8])if failed else ''))
- emit('校验与溯源','七模型生成完成，正在核验引用与恢复原始源码路径',80)
+ emit('校验与溯源','基础模型生成完成，正在核验引用与恢复原始源码路径',80)
  data=json.loads((artifacts/'ontology-data.json').read_text());data['manifest']['source_root']=str(source);data['manifest']['adapter']=profile;data['manifest']['analysis_files']=len(java);data['manifest']['normalized_modules']=not canonical;data['manifest']['scanInventory']=dict(version=1,languages=dict(languages),frameworkFiles=dict(frameworks),modules=list(module_stats.values()),analyzedJavaFiles=len(java),analyzedFiles=len(source_manifest),skipped=scan_errors,scope='语言清单含测试代码；建模输入仅限支持布局的主源码与必要配置。排除依赖、构建产物、隐藏目录及符号链接；候选识别基于词法规则');data['manifest']['skipped_oversized_files']=skipped
  if skipped:data['manifest']['limitations'].append(f'有 {len(skipped)} 个文件超过 2MB，未进入分析；清单见 skipped_oversized_files。')
  data['manifest']['source_fingerprint']=hashlib.sha256(json.dumps(sorted((x['path'],x['sha256'])for x in source_manifest),ensure_ascii=False).encode()).hexdigest()

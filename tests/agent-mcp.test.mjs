@@ -23,3 +23,19 @@ test('JSONC and symlink conflicts leave project files unchanged',async t=>{const
 test('Unreachable service and cancellation produce actionable tool errors without fallback shell',async t=>{const e=await fixture(t),offline=new ProjectTools(e.config,{fetchImpl:async()=>{throw Error('offline')}});const r=await offline.call('project_describe');assert.equal(r.error.code,'PLATFORM_UNAVAILABLE');assert.equal(r.error.retryable,true);const controller=new AbortController();controller.abort();const cancelled=await e.client.call('project_describe',{},controller.signal);assert.equal(cancelled.error.code,'CANCELLED');assert.equal(cancelled.error.retryable,false);const wrong=JSON.parse(readFileSync(e.config));wrong.projectId='repo_'+'0'.repeat(16);writeFileSync(e.config,JSON.stringify(wrong));assert.equal((await new ProjectTools(e.config).call('project_describe')).ok,false)});
 
 test('Baseline scope and snapshot mismatch are checked before semantic calls; response interruption is recoverable',async t=>{const e=await fixture(t),seen=[],binding={project:{id:e.p.id,name:'test'},snapshot:{id:'s'},codeGraphs:[],baselines:[{id:'baseline',snapshot_id:'s',state:'published'}]};const c=new ProjectTools(e.config,{fetchImpl:async(url,options)=>{seen.push(String(url));return new Response(JSON.stringify(String(url).includes('/agent/project?')?binding:{results:[],baseline:'baseline'}),{status:200})}});assert.equal((await c.call('ontology_search',{baseline:'baseline',query:'支付'})).ok,true);assert.ok(seen.at(-1).includes('snapshot=s&baseline=baseline'));const before=seen.length;assert.equal((await c.call('ontology_search',{snapshot:'wrong',baseline:'baseline',query:'支付'})).error.code,'INVALID_ARGUMENT');assert.equal(seen.length,before+1);const stream=new ProjectTools(e.config,{fetchImpl:async()=>({ok:true,headers:new Headers(),body:new ReadableStream({start(c){c.error(Error('connection reset'))}})})});assert.equal((await stream.call('project_describe')).error.code,'PLATFORM_UNAVAILABLE');const timeout=new ProjectTools(e.config,{timeoutMs:10,fetchImpl:async(u,o)=>new Promise((resolve,reject)=>{o.signal.addEventListener('abort',()=>reject(Error('timeout')),{once:true});setTimeout(()=>reject(Error('test fallback')),50)})});const r=await timeout.call('project_describe');assert.equal(r.error.code,'PLATFORM_UNAVAILABLE');assert.equal(r.error.retryable,true)});
+
+test('Reverse lookup binds both versions and honours rejected evidence, even on exported packets',async t=>{
+  const e=await fixture(t),codeSnapshot=await build(e),{sid:snapshot,n}=await ontology(e);
+  const nodeId=n.id,call=(name,args)=>e.client.call(name,{snapshot,codeSnapshot,...args});
+  const before=await call('code_symbol',{nodeId});
+  assert.ok(before.data.mappings.some(m=>m.modelId==='account'));
+  assert.equal((await call('code_symbol',{nodeId,snapshot:'unrelated'})).ok,false);
+  const foreignBundle=e.url+'/api/projects/'+e.p.id+'/agent/bundle?'+new URLSearchParams({snapshot,codeSnapshot,baseline:'unknown'});
+  assert.equal((await fetch(foreignBundle)).status,400);
+  const current=e.app.store.project(e.p.id);
+  e.app.codegraph.decideLink(current,{ontologySnapshot:snapshot,codeSnapshot,nodeId,modelId:'account',status:'rejected',reason:'test'});
+  assert.equal((await call('code_symbol',{nodeId})).data.mappings.some(m=>m.modelId==='account'),false);
+  const combined=await call('development_context',{ids:['account'],requirement:'test'});
+  assert.equal(combined.data.mappings.length,0);
+  assert.equal(combined.data.code.nodes.length,0);
+});

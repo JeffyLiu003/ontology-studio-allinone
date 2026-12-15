@@ -1,0 +1,13 @@
+scenario,group,model,businessSnapshot,codeSnapshot,calls,inputTokens,cachedInputTokens,outputTokens,totalTokens,firstRequestTextMs,modelMs,elapsedMs,compiled,passed,error,toolLog
+settle,A,gemma4:12b-it-qat,snapshot_cd45937985324468,13c8680c467755b0,1,1501,0,239,1740,8616,26619,27527,True,False,,
+settle,B,gemma4:12b-it-qat,snapshot_cd45937985324468,13c8680c467755b0,5,18765,12467,703,19468,,86933,88530,False,False,CLI_ERROR,grep/completed ontology_project_describe/completed ontology_ontology_context/completed read/error
+settle,C,gemma4:12b-it-qat,snapshot_cd45937985324468,13c8680c467755b0,5,16414,11208,417,16831,,75247,76976,True,True,,grep/completed ontology_project_describe/completed ontology_code_search/completed ontology_code_evidence/completed
+settle,D,gemma4:12b-it-qat,snapshot_cd45937985324468,13c8680c467755b0,5,25384,16975,570,25954,,107256,109108,True,True,,grep/completed ontology_project_describe/completed ontology_development_context/completed ontology_code_evidence/completed
+settle,E,gemma4:12b-it-qat,snapshot_cd45937985324468,13c8680c467755b0,5,10378,7732,420,10798,,73788,76740,True,False,,grep/completed grep/completed read/error glob/completed
+dispatch,A,gemma4:12b-it-qat,snapshot_b8d96f71323d4fd7,1dd3186e0783670a,1,1500,0,155,1655,28291,44551,46486,True,False,,
+dispatch,B,gemma4:12b-it-qat,snapshot_b8d96f71323d4fd7,1dd3186e0783670a,5,20271,12484,650,20921,,110862,113190,True,True,,grep/completed ontology_project_describe/completed ontology_ontology_context/completed read/completed
+dispatch,C,gemma4:12b-it-qat,snapshot_b8d96f71323d4fd7,1dd3186e0783670a,5,16283,11101,270,16553,,77369,78768,True,True,,grep/completed ontology_project_describe/completed ontology_code_search/completed ontology_code_evidence/completed
+dispatch,D,gemma4:12b-it-qat,snapshot_b8d96f71323d4fd7,1dd3186e0783670a,5,25369,16848,649,26018,,131059,132730,True,True,,grep/completed ontology_project_describe/completed ontology_development_context/completed ontology_code_evidence/completed
+dispatch,E,gemma4:12b-it-qat,snapshot_b8d96f71323d4fd7,1dd3186e0783670a,3,6261,3107,226,6487,,60301,62111,True,True,,glob/completed read/completed
+settle,E+,gemma4:12b-it-qat,snapshot_82c056fede4a422a,b29e101d18326eb1,1,3808,0,167,3975,33983,52214,56146,True,True,,
+dispatch,E+,gemma4:12b-it-qat,snapshot_1aac02e989ae4064,59a8c07c858d112c,1,3806,0,127,3933,27380,38153,40422,True,True,,

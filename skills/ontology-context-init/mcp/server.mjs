@@ -4,9 +4,9 @@ import {ProjectTools} from './project-tools.mjs';
 const args=process.argv.slice(2),i=args.indexOf('--config');let client;try{if(i<0||!args[i+1])throw Error('必须传 --config /绝对路径/.ontology-agent.json');client=new ProjectTools(args[i+1])}catch(e){process.stderr.write('Ontology MCP: '+e.message+'\n');process.exit(1)}
 // Evaluation profiles restrict both discovery and calls. Normal installations retain all capabilities.
 const scope=args.includes('--scope')?args[args.indexOf('--scope')+1]:'both';
-if(!['ontology','code','both'].includes(scope))throw Error('Unsupported tool scope');
+if(!['ontology','code','both','context','legacy'].includes(scope))throw Error('Unsupported tool scope');
 const available=client.available.bind(client);
-client.available=b=>available(b).filter(t=>scope==='both'||t.name==='project_describe'||t.name.startsWith(scope+'_'));
+client.available=b=>available(b).filter(t=>scope==='both'||(scope==='legacy'&&!t.name.startsWith('context_'))||t.name==='project_describe'||t.name.startsWith(scope+'_'));
 const controllers=new Map(),MAX=1024*1024;let initialized=false,ready=false,active=0;
 const send=value=>process.stdout.write(JSON.stringify(value)+'\n');
 function error(id,code,message){send({jsonrpc:'2.0',id,error:{code,message}})}

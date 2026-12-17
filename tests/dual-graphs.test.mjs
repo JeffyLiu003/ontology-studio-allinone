@@ -134,7 +134,7 @@ public class QuotaController {
 });
 test('MCP budget and stage controls are discoverable and remain restricted to context tools',()=>{
   const all=toolCatalog({ontology:true,codegraph:true});
-  assert.deepEqual(all.filter(t=>t.inputSchema.properties.budgetTokens).map(t=>t.name),['ontology_context','development_context']);
+  assert.deepEqual(all.filter(t=>t.inputSchema.properties.budgetTokens).map(t=>t.name),['ontology_context','development_context','context_resolve','context_expand','context_impact']);
 });
 
 import {verify} from '../script/benchmarks/guard-check.mjs';

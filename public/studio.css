@@ -1,0 +1,30 @@
+.studio-tabs,.studio-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.studio-tabs{gap:6px 23px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.studio-tabs a{color:#67617f;font-size:13px;padding:8px 1px 13px;border-bottom:2px solid transparent;text-decoration:none}
+.studio-tabs .current,.studio-tabs a:hover{color:#7146cb;border-color:currentColor;font-weight:600}
+#navigation{padding-top:22px}
+#navigation .nav-link{margin:5px 0;font-size:14px;padding:15px}
+#studio-settings{margin-bottom:14px;text-decoration:none}
+.studio-home{display:grid;gap:18px;max-width:1200px;margin:auto}
+.studio-home h1,.studio-home h2{margin:0;overflow-wrap:anywhere}
+.studio-home h1{font-size:25px;margin-bottom:5px}
+.studio-home h2{font-size:16px}
+.studio-row{justify-content:space-between}
+.studio-home a{color:#6941b4;text-decoration:none;font-weight:550}
+.studio-home small,.studio-job{color:#697188;font-size:12px}
+.studio-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.studio-home .studio-stat{color:var(--ink);padding:23px;position:relative;overflow:hidden;display:grid;gap:10px;transition:.2s}
+.studio-home .studio-stat:hover{box-shadow:0 7px 22px #6244be15;border-color:#b49ce4;transform:translateY(-2px)}
+.studio-stat svg{position:absolute;height:100%;width:42%;right:0}
+.studio-stat strong{font-size:29px;letter-spacing:-1px}
+.studio-prompt{padding:22px;display:grid;gap:15px;background:linear-gradient(115deg,#f2ecff,#fff);border:1px solid #dfd3f6}
+.studio-prompt textarea{min-height:78px;resize:vertical;font-size:14px;padding:14px;background:white;width:100%}
+.studio-prompt select{width:auto;margin-right:auto}
+.studio-status{color:#197c6a;font-size:13px;padding:6px 0}
+.studio-status span+span:before{content:'—';color:#c3bdcf;margin-right:16px}
+.studio-job{border-top:1px solid var(--line);padding:13px 0 0;margin-top:13px}
+.inspector-actions{flex-wrap:wrap}
+.studio-dark{filter:invert(.905) hue-rotate(180deg);background:#f7f7fc}
+.studio-dark .sidebar,.studio-dark pre,.studio-dark img,.studio-dark .button.primary{filter:invert(1) hue-rotate(180deg)}
+
+@media(max-width:800px){.studio-pair{grid-template-columns:1fr}.studio-status span+span:before{display:none}.studio-tabs{gap:6px 13px}.studio-home{gap:14px}.studio-home .studio-stat{padding:16px}.studio-prompt{padding:14px}.studio-prompt .button{width:100%}}

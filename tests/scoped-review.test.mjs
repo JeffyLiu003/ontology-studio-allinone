@@ -36,6 +36,14 @@ test('Payment scope can be reviewed in batches and published without approving u
  const submit=await e.rc('/scopes/'+id+'/submit',{expectedVersion:staleVersion});assert.equal(submit.status,200);assert.equal((await e.rc('/scopes/'+id+'/publish',{expectedVersion:staleVersion})).status,409);
  const released=await e.rc('/scopes/'+id+'/publish',{expectedVersion:submit.data.scope.payload.version});assert.equal(released.status,200,JSON.stringify(released.data));const bid=released.data.baselineId,exported=await e.api(e.base+'/workbench/baselines/'+bid+'/export');assert.equal(exported.status,200);assert.equal(exported.data.nodes.some(n=>n.id==='U'||n.id==='D'),false);assert.equal(exported.data.manifest.knowledgeScope.partial,true);assert.equal(exported.data.manifest.complete,false);assert.ok(exported.data.semantic.assertions.every(a=>a.reviewStatus==='confirmed'));assert.equal(e.app.store.one('SELECT count(*) n FROM reviews').n,0);assert.equal(e.app.store.one('SELECT count(*) n FROM semantic_reviews').n,0);assert.equal(e.app.store.project(e.p.id).active_snapshot,e.snapshot);
  const search=await e.api(e.base+'/agent/search?baseline='+bid,{query:'范围外规则'});assert.equal(search.data.total,0);assert.equal(search.data.knowledgeScope.projectComplete,false);const context=await e.api(e.base+'/coding-context?baseline='+bid,{ids:['B'],requirement:'核对局部清算基线'});assert.equal(context.status,200);assert.equal(context.data.manifest.knowledgeScope.id,id);assert.equal((await e.api(e.base+'/coding-context?baseline='+bid,{ids:['U'],requirement:'越界'})).status,400);assert.equal((await e.api('/jobs/'+e.job.id,undefined,'DELETE')).status,409);
+ const scoped=await e.api(e.base+'/context/resolve',{baseline:bid,requirement:'清算',ids:['B']});
+ assert.equal(scoped.status,200,JSON.stringify(scoped.data));
+ assert.equal(scoped.data.packet.manifest.baseline,bid);
+ assert.equal(scoped.data.packet.manifest.partial,true);
+ assert.ok(!scoped.data.candidates.some(n=>n.id==='U'||n.id==='D'));
+ assert.equal((await e.api(e.base+'/context/expand',{baseline:bid,ids:['U']})).status,400);
+ assert.equal((await e.api(e.base+'/context/expand',{baseline:bid,ids:['B'],includeSource:true})).status,400);
+ assert.equal((await e.api(e.base+'/context/resolve',{baseline:bid,snapshot:'other',requirement:'清算'})).status,409);
  const original=JSON.stringify(exported.data);const revision=await e.api(e.base+'/workbench/edit',{expectedSnapshot:e.snapshot,id:'B',changes:{description:'后续草稿'}},'PUT');assert.equal(revision.status,200);assert.equal(JSON.stringify((await e.api(e.base+'/workbench/baselines/'+bid+'/export')).data),original);assert.equal((await e.rc('/scopes/'+id+'/decisions',{expectedVersion:submit.data.scope.payload.version,items:[],status:'confirmed',reason:'不能修改已发布范围'})).status,409);
 });
 

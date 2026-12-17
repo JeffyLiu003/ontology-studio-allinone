@@ -9,7 +9,9 @@ description: 分析、实现、测试或评审存量业务逻辑时，按需从�
 
 ## 选择来源
 
-- 有 ontology-local MCP 时先调用 project_describe。固定项目、业务 snapshot 或已发布 baseline、代码 materialId 和 codeSnapshot。工具以前缀和真实 inputSchema 为准。版本冲突、范围拒绝、证据变更时说明缺口并核对版本，禁止以换来源绕过约束。
+- 新需求且有 context_resolve 时优先调用一次，传 requirement 和 stage。只查候选用 L0，默认 L1。保存 manifest 的 snapshot、baseline（如有）、materialId 和 codeSnapshot。后续不自动切换版本。对多个版本先用 project_describe 核对。suggested 仅是推荐，no_match 需换词或澄清。
+- 对已返回定义用 context_expand 传 ids 和原版本查 L2，按 evidenceRefs 和 factRefs 的零基下标读取 evidence 和 facts。仅需要核对源码时显式传 includeSource。影响分析用 context_impact。检查 omitted、unmapped、currentMatchesIndex 和候选状态。局部基线须在每次调用中传 baseline。离线 ZIP 先读 context/index.json，再按 overview 和 detail 的相对路径逐层读取。
+- 使用原有工具时先调用 project_describe。固定项目、业务 snapshot 或已发布 baseline、代码 materialId 和 codeSnapshot。工具以前缀和真实 inputSchema 为准。版本冲突、范围拒绝、证据变更时说明缺口并核对版本，禁止以换来源绕过约束。
 - 已有任务 JSON 时先核对 manifest 或 ontology.manifest，阅读 entities、mappings、code 和 omitted。按 branchEffect 核验分支结果，避免把提前退出误认作继续执行条件。离线全图包从解压根目录 .ontology/manifest.json 开始。核对项目、双版本及 sha256.json。按 business/index.json 或 codegraph/index.json 定位分片，按需在 mappings/business-code.json 查询 modelId / nodeId，两侧 ids.json 查跨分片引用。使用 JSON 解析器按 ID 过滤，避免一次性读取完整索引。关系按源节点存放。不要把整个包塞入上下文。全图草稿不可充当局部发布基线。
 - 已安装兼容 CLI 时可用技能目录 scripts/ontology.mjs，在绑定仓库执行 node TOOL project、search --snapshot ID --query WORDS、context --snapshot ID --ids IDS --requirement TEXT 或 combined 再加 --code-snapshot CODE_ID。TOOL 指实际脚本路径。
 

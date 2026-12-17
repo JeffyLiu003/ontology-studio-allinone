@@ -32,7 +32,7 @@ try{
       return r.data;
     };
     const desc=await call('project_describe',{});
-    assert.equal(desc.availableTools.length,10);
+    assert.equal(desc.availableTools.length,13);
     const snapshot=p.active_snapshot,codeSnapshot=build.graph_snapshot;
     const stats={name:p.name,snapshot,codeSnapshot,java:data.manifest.analysis_files,counts:data.counts,
       codeFiles:build.metadata.files,nodes:graph.nodes.length,edges:graph.edges.length,
@@ -59,6 +59,10 @@ manifest=load('manifest.json')
 assert not manifest['sourceIncluded'] and manifest['snapshot']==sys.argv[2] and manifest['codeSnapshot']==sys.argv[3]
 for path,digest in load('sha256.json').items():
  assert hashlib.sha256(z.read('.ontology/'+path)).hexdigest()==digest
+for part in load(manifest['contextIndex'])['catalog']:
+ overview=load(part['overview'])
+ assert len(overview['items'])==part['count']
+ assert overview['detail'] in load('sha256.json')
 lookups=[]
 for kind,items,key in [('business','entities','assertions'),('codegraph','nodes','edges')]:
  ids=load(kind+'/ids.json')
@@ -91,7 +95,10 @@ print(json.dumps(dict(files=len(z.namelist()),business=len(lookups[0]),code=len(
         const result=await call('ontology_search',{snapshot,query,limit:5});
         const rank=result.results.findIndex(n=>maps.some(m=>m.modelId===n.id&&m.symbol.endsWith('::'+suffix)))+1;
         assert.ok(rank,query+' 未在前五项命中 '+suffix);
-        stats.searchChecks.push({query,suffix,rank});
+        const directory=await call('context_resolve',{snapshot,codeSnapshot,requirement:query,stage:'development',level:'L0'});
+        const contextRank=directory.candidates.findIndex(n=>maps.some(m=>m.modelId===n.id&&m.symbol.endsWith('::'+suffix)))+1;
+        assert.ok(contextRank>0&&contextRank<=5,query+' 目录未定位目标符号');
+        stats.searchChecks.push({query,suffix,rank,contextRank});
       }
       const options={snapshot,ids,requirement:spec.request};
       const business=await call('ontology_context',options);
@@ -111,8 +118,40 @@ print(json.dumps(dict(files=len(z.namelist()),business=len(lookups[0]),code=len(
       assert.ok(a,key+' 缺少断言');
       const evidence=await call('ontology_evidence',{snapshot,assertionId:a.id});
       assert.ok(evidence.evidence.length);
-      const stages={};
+      const stages={},automatic={},variants=[];
+      const verifyPacket=packet=>{
+        assert.equal(packet.manifest.estimatedTokens,estimate(packet));
+        assert.ok(estimate(packet)<=3000);
+        assert.equal(packet.manifest.snapshot,snapshot);
+        assert.equal(packet.manifest.codeSnapshot,codeSnapshot);
+        assert.ok(ids.every(id=>packet.entities?.some(n=>n.id===id&&n.branchEffect)),JSON.stringify(packet.entities?.map(n=>n.label)));
+        assert.ok(ids.every(id=>packet.mappings.some(m=>m.modelId===id&&m.nodeId===nodeId&&m.currentMatchesIndex)));
+        assert.ok(!JSON.stringify(packet).includes(p.path));
+      };
+      const first=await call('context_resolve',{requirement:spec.request});
+      verifyPacket(first);
+      const ref={snapshot,codeSnapshot,ids};
+      const expanded=await call('context_expand',{...ref,includeSource:true,budgetTokens:10000});
+      assert.equal(expanded.code.sources[0].nodeId,nodeId);
+      assert.equal(expanded.code.sources[0].currentMatchesIndex,true);
+      const packetImpact=await call('context_impact',ref);
+      assert.ok(packetImpact.code.nodes.some(n=>n.id===nodeId));
+      const catalog=await call('context_resolve',{snapshot,codeSnapshot,level:'L0',requirement:spec.request});
+      assert.ok(catalog.candidates.some(n=>ids.includes(n.id)));
+      for(const requirement of [spec.request,...(spec.variants||[])]){
+        const r=await fetch(url+'/api/projects/'+p.id+'/context/evaluate',{method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({snapshot,codeSnapshot,requirement,expectedIds:ids,stage:'development',budgetTokens:3000})});
+        const result=await r.json();
+        assert.ok(r.ok,JSON.stringify(result));
+        verifyPacket(result.packet);
+        assert.equal(result.trace.evaluation.coverage,1);
+        variants.push({requirement,ms:result.trace.ms,...result.trace.evaluation});
+      }
       for(const stage of ['analysis','design','development','testing','review']){
+        const auto=await call('context_resolve',{snapshot,codeSnapshot,stage,requirement:spec.request,budgetTokens:3000});
+        console.log(spec.name,stage,auto.entities?.map(n=>n.label),estimate(auto));
+        verifyPacket(auto);
+        automatic[stage]=estimate(auto);
         const packet=await call('development_context',{...options,codeSnapshot,stage});
         assert.ok(estimate(packet)<=3000);
         assert.ok(ids.every(id=>packet.mappings.some(m=>m.modelId===id&&m.nodeId===nodeId&&m.currentMatchesIndex)));
@@ -126,7 +165,7 @@ print(json.dumps(dict(files=len(z.namelist()),business=len(lookups[0]),code=len(
           assert.deepEqual(await download.json(),packet);
         }
       }
-      stats.samples.push({key,hitRank,guards:ids.length,reverse:reverse.totalMappings,stages});
+      stats.samples.push({key,hitRank,guards:ids.length,reverse:reverse.totalMappings,stages,automatic,variants});
     }
     console.log(JSON.stringify(stats));
     summary.push(stats);

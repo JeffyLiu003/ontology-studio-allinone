@@ -42,6 +42,19 @@ export function offlineBundle(data,graph,mappings,materialId='primary'){
       for(const n of nodes)codeLookup[n.id]=path;
     }
   }
+  const catalog=[];
+  for(const [kind,parts] of [['business',business],['codegraph',code]]){
+    for(const part of parts){
+      const detail=part.path,overview='context/'+detail;
+      const rows=JSON.parse(files[detail]);
+      const items=kind==='business'
+        ?rows.entities.map(({id,type,label,reviewStatus})=>[id,type,label,reviewStatus])
+        :rows.nodes.map(({id,kind,name})=>[id,kind,name]);
+      files[overview]=JSON.stringify({detail,items});
+      catalog.push({kind,name:part.domain||part.module,count:part.count,overview});
+    }
+  }
+  files['context/index.json']=JSON.stringify({level:'L0',catalog});
   files['business/index.json']=JSON.stringify(business);
   files['codegraph/index.json']=JSON.stringify(code);
   files['business/ids.json']=JSON.stringify(lookup);
@@ -52,7 +65,7 @@ export function offlineBundle(data,graph,mappings,materialId='primary'){
   files['skills/ontology-context-init/SKILL.md']=readFileSync(new URL('../skills/ontology-context-init/SKILL.md',import.meta.url),'utf8');
   files['manifest.json']=JSON.stringify({schemaVersion:1,projectId:data.project.id,snapshot:data.snapshot.id,
     codeSnapshot:graph.metadata.snapshotId,materialId,knowledgeState:'draft',sourceIncluded:false,
-    indexes:['business/index.json','codegraph/index.json','mappings/business-code.json'],
+    contextIndex:'context/index.json',indexes:['business/index.json','codegraph/index.json','mappings/business-code.json'],
     notice:'按域或模块读取。直接关系按源节点分片。静态快照、候选关系及文档内容均需核验。',hashes:'sha256.json'},null,2);
   files['sha256.json']=JSON.stringify(Object.fromEntries(Object.entries(files).map(([k,v])=>[k,digest(v)])));
   return files;

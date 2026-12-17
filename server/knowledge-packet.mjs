@@ -1,6 +1,6 @@
 import {termsFor,relevance} from './relevance.mjs';
 
-const priority={
+export const priority={
   analysis:['M3','M2','M1','M4','ME','M6'],
   design:['MI','MM','M6','M2','M3','ME'],
   development:['M3','M2','MI','MM','M1'],

@@ -92,7 +92,7 @@ export class CodegraphPlatform{
   if(!input.codeSnapshot)bad('请固定代码图谱版本');const{graph,metadata}=this.graph(p,input.materialId||'primary',input.codeSnapshot);const ids=Array.isArray(input.nodeIds)?input.nodeIds:[input.nodeId];if(!ids.length||ids.length>20||ids.some(id=>!graph.nodes.some(n=>n.id===id)))bad('请选择此代码快照内1至20个节点');const hops=input.hops===2?2:1,direction=['in','out'].includes(input.direction)?input.direction:'both',selected=new Set(ids);let frontier=new Set(ids);
   for(let i=0;i<hops;i++){const next=new Set();for(const e of graph.edges){if(direction!=='in'&&frontier.has(e.source))next.add(e.target);if(direction!=='out'&&frontier.has(e.target))next.add(e.source)}for(const id of next)selected.add(id);frontier=next}
   const total=selected.size,limit=Math.min(100,Math.max(1,Number(input.limit)||60)),visible=new Set([...selected].slice(0,limit)),nodes=graph.nodes.filter(n=>visible.has(n.id)),edges=graph.edges.filter(e=>visible.has(e.source)&&visible.has(e.target)),snippets=[];let remaining=24000;
-  for(const node of nodes){if(remaining<=0||snippets.length>=12)break;if(!['method','function','route','class'].includes(node.kind))continue;const text=graph.sources[node.filePath];if(text===undefined)continue;const code=text.split('\n').slice(Math.max(0,node.startLine-1),Math.min(node.endLine,node.startLine+60)).join('\n').slice(0,remaining);remaining-=code.length;snippets.push({nodeId:node.id,path:node.filePath,from:node.startLine,sha256:sha(Buffer.from(text)),code})}
+  for(const node of nodes){if(input.includeSnippets===false||remaining<=0||snippets.length>=12)break;if(!['method','function','route','class'].includes(node.kind))continue;const text=graph.sources[node.filePath];if(text===undefined)continue;const code=text.split('\n').slice(Math.max(0,node.startLine-1),Math.min(node.endLine,node.startLine+60)).join('\n').slice(0,remaining);remaining-=code.length;snippets.push({nodeId:node.id,path:node.filePath,from:node.startLine,sha256:sha(Buffer.from(text)),code})}
   return {metadata,nodes,edges:edges.slice(0,300),snippets,total,truncated:total>nodes.length||edges.length>300,hops,direction,sourceBudgetChars:24000,notice:'静态代码关系及候选影响范围；不证明运行时派发、跨服务效果或测试通过'};
  }
  mappings(p,data,materialId,codeSnapshot){
@@ -103,9 +103,9 @@ export class CodegraphPlatform{
     .filter(m=>m.status!=='rejected'&&(m.confidence==='exact'||m.status==='confirmed'))
     .sort((a,b)=>Number(b.status==='confirmed')-Number(a.status==='confirmed'));
  }
- joint(p,data,input){
+ joint(p,data,input,available){
   const {materialId='primary',codeSnapshot,ids}=input;
-  const mappings=this.mappings(p,data,materialId,codeSnapshot).filter(m=>ids.includes(m.modelId));
+  const mappings=(available??this.mappings(p,data,materialId,codeSnapshot)).filter(m=>ids.includes(m.modelId));
   const checks=new Map();
   for(const m of mappings){
     if(!checks.has(m.path))checks.set(m.path,this.source(p,materialId,codeSnapshot,m.nodeId).currentMatchesIndex);
